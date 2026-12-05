@@ -1,126 +1,147 @@
 # AUTOCET — Sistema de Automação UNI-CET
 
-**Documentação Oficial de UI/UX, Design System, Arquitetura Front-end e Guia de Instalação**
+**Documentação Oficial de UI/UX, Design System, Arquitetura Front-end e Guia de Execução**
 
 * **Sistema:** AUTOCET — Sistema de Automação UNI-CET
-* **Instituição:** UNI-CET Faculdade
-* **Slogan:** *Tecnologia a serviço da nossa instituição.*
+* **Instituição:** UNI-CET Centro Universitário
 * **Público-Alvo:** Equipe de Tecnologia da Informação (TI) e Operações de Infraestrutura da UNI-CET
-* **Stack Front-end:** React + Vite + Tailwind CSS + Lucide React
+* **Stack Front-end:** React 19 + Vite 8 + Tailwind CSS 3 + Lucide React
 
-## 1. Visão Geral do Design e Produto
+---
 
-O **AUTOCET** foi projetado sob os princípios de **Design de Sistemas Críticos e IoT (Internet das Coisas)**, priorizando clareza operacional, baixa carga cognitiva, prevenção de erros e resposta visual imediata para a equipe de TI da Faculdade UNI-CET.
+## 1. Visão Geral do Produto
 
-A interface traduz o monitoramento e o acionamento físico dos ambientes acadêmicos (iluminação, fechaduras eletromagnéticas de portas e aparelhos de ar-condicionado) em uma experiência digital segura, padronizada e responsiva. O sistema permite o gerenciamento centralizado tanto a partir de estações desktop na sala de TI quanto em dispositivos móveis (tablets e smartphones) durante vistorias presenciais nos quatro pavimentos do campus (*Subsolo*, *1º Andar*, *2º Andar* e *3º Andar*).
+O **AUTOCET** foi projetado sob os princípios de **Design de Sistemas Críticos e IoT (Internet das Coisas)**, priorizando clareza operacional, baixa carga cognitiva, prevenção de erros e resposta visual imediata para a equipe de TI do **UNI-CET Centro Universitário**.
 
-## 2. Tecnologias Necessárias e Pré-requisitos
+A interface traduz o monitoramento e o acionamento dos ambientes acadêmicos (iluminação, fechaduras eletromagnéticas de portas e aparelhos de ar-condicionado) em uma experiência web segura, padronizada e responsiva. O sistema permite o gerenciamento centralizado tanto em estações desktop quanto em dispositivos móveis durante vistorias presenciais nos quatro pavimentos do campus (**Subsolo**, **1º Andar**, **2º Andar** e **3º Andar**), com sincronização reativa entre todas as telas e histórico auditável.
 
-Para executar e desenvolver o projeto localmente, a máquina deve possuir as seguintes ferramentas instaladas:
+---
 
-| Tecnologia / Ferramenta | Versão Recomendada | Função no Projeto |
+## 2. Como Rodar o Programa em Qualquer Máquina (Passo a Passo)
+
+Este guia foi escrito para funcionar de primeira em qualquer computador (Windows, macOS ou Linux), mesmo para quem nunca configurou um projeto React antes.
+
+### 2.1. Pré-requisitos
+
+Antes de começar, instale apenas estes programas gratuitos:
+
+1. **Node.js (versão LTS — recomendado v20 ou superior)**
+   * Download oficial: https://nodejs.org/
+   * Durante a instalação, clique em **Next / Avançar** mantendo todas as opções padrão.
+2. **Visual Studio Code (VS Code)**
+   * Download oficial: https://code.visualstudio.com/
+3. **Git** *(opcional — necessário apenas se for clonar o repositório via terminal)*
+   * Download oficial: https://git-scm.com/
+
+> **Dica:** Se você instalou o Node.js agora, feche e abra o VS Code novamente para que o terminal reconheça o comando `npm`.
+
+### 2.2. Passo a Passo pelo VS Code
+
+#### 1. Baixe ou clone o projeto
+Se você recebeu o projeto em arquivo `.zip`, clique com o botão direito e escolha **Extrair tudo...** (por exemplo, em `Documentos\autocet-unicet`).
+
+Se preferir clonar diretamente do GitHub:
+
+```bash
+git clone https://github.com/harlem0x/Projeto-de-extens-o-automa-o-de-salas.git
+```
+
+#### 2. Abra a pasta correta no VS Code (Muito Importante!)
+Não abra apenas um arquivo solto — abra a **pasta raiz do projeto** (onde está o arquivo `package.json`):
+
+1. No menu superior do VS Code, clique em **File → Open Folder...** *(ou **Arquivo → Abrir Pasta...**)*.
+2. Selecione a pasta do projeto (`autocet-unicet`) e clique em **Selecionar Pasta**.
+
+> **Atenção (Windows):** Abrir a pasta correta garante que o terminal já inicie dentro da pasta do projeto e evita cair por engano em `C:\Windows\System32`, onde os comandos do projeto não funcionam.
+
+#### 3. Abra o Terminal Integrado do VS Code
+* Pressione o atalho **`Ctrl + '`** (Ctrl + aspas simples, abaixo do `Esc`), **ou**
+* Clique no menu superior em **Terminal → New Terminal** *(Novo Terminal)*.
+
+Verifique se o caminho exibido no terminal termina na pasta do projeto (onde está o `package.json`).
+
+#### 4. (Apenas Windows) Libere a permissão do PowerShell se aparecer erro de `ExecutionPolicy`
+Se ao executar um comando `npm` no Windows aparecer um erro em vermelho informando que *"a execução de scripts foi desabilitada neste sistema"* (`UnauthorizedAccess` / `ExecutionPolicy`), execute este comando **uma única vez** no terminal e pressione **Enter**:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+Se pedir confirmação, digite `S` (ou `Y`) e pressione **Enter**.
+
+#### 5. Instale as dependências do projeto
+No terminal do VS Code, execute:
+
+```bash
+npm install
+```
+
+Aguarde a instalação das bibliotecas definidas no `package.json`. Este passo só precisa ser executado na **primeira vez** (ou quando houver novas dependências).
+
+#### 6. Inicie o sistema
+Execute:
+
+```bash
+npm run dev
+```
+
+O servidor de desenvolvimento será iniciado (`vite --host --open`) e o **navegador abrirá automaticamente** na **Tela 1 (Login)** do AUTOCET (normalmente em `http://localhost:5173`).
+
+> **AVISO IMPORTANTE — NÃO APERTE `Ctrl + C` NO TERMINAL!**
+> Enquanto estiver usando o sistema no navegador, **mantenha o terminal do VS Code aberto e rodando**. Pressionar `Ctrl + C` dentro do terminal desliga o servidor local e fará o navegador exibir `ERR_CONNECTION_REFUSED`. Use `Ctrl + C` **apenas** quando terminar de usar o sistema e quiser encerrar o servidor.
+
+---
+
+## 3. Credenciais Padrão de Teste (Equipe de TI)
+
+O acesso ao AUTOCET é restrito a e-mails válidos previamente cadastrados pela Equipe de TI (persistidos em `localStorage`). Assim que a **Tela 1 (Login)** abrir no navegador, utilize qualquer uma das contas abaixo:
+
+| Técnico / Perfil | E-mail de Acesso | Senha Padrão | Cargo |
+| :--- | :--- | :--- | :--- |
+| **Equipe de TI** | `ti@unicet.edu.br` | `unicet2026` | Técnico de TI |
+| **Carlos Mendes (TI)** | `carlos.ti@unicet.edu.br` | `unicet2026` | Analista de Infraestrutura |
+| **Ana Beatriz (TI)** | `ana.ti@unicet.edu.br` | `unicet2026` | Especialista IoT / TI |
+
+> **Dicas rápidas:**
+> * Na tela de Login, clique em **"Esqueci a senha?"** para testar a redefinição de senha de qualquer conta cadastrada na TI.
+> * Após autenticar, acesse **Meu perfil** no menu lateral para **alterar foto**, **editar dados**, **alterar senha** ou **cadastrar/revogar novos membros da Equipe de TI**.
+
+---
+
+## 4. Scripts e Stack Tecnológica (`package.json`)
+
+### 4.1. Scripts Disponíveis
+
+| Comando | Execução | Descrição |
 | :--- | :--- | :--- |
-| **Node.js** | `v18.x LTS` ou `v20.x LTS` | Ambiente de execução JavaScript e gerenciador de pacotes (`npm`) |
-| **Vite** | `v5.x` ou superior | Empacotador (*bundler*) e servidor de desenvolvimento ultrarrápido |
-| **React** | `v18.x` ou `v19.x` | Biblioteca principal para construção da interface reativa e estados IoT |
-| **Tailwind CSS** | `v3.4.x` | Framework CSS utilitário para estilização fiel ao Design System UNI-CET |
-| **Lucide React** | `v0.460+` | Biblioteca de ícones vetoriais padronizados para automação e ambientes |
-| **VS Code** | Última versão | Editor de código recomendado (com extensão *Tailwind CSS IntelliSense*) |
-| **Git** | Última versão | Controle de versão para clonar e atualizar o repositório |
+| `npm run dev` | `vite --host --open` | Inicia o servidor local e abre automaticamente o navegador |
+| `npm run build` | `vite build` | Gera o bundle otimizado de produção na pasta `dist/` |
+| `npm run preview` | `vite preview` | Visualiza localmente o build de produção gerado em `dist/` |
+| `npm run lint` | `oxlint` | Executa análise estática de código em toda a pasta `src/` |
 
-## 3. Passo a Passo: Como Iniciar e Rodar o Projeto
+### 4.2. Tecnologias e Versões Configuradas
 
-Abaixo estão os dois cenários de execução: **para quem está baixando o projeto pronto do GitHub** e **para quem está configurando o projeto do zero no VS Code**.
+| Tecnologia / Ferramenta | Versão no Projeto | Função |
+| :--- | :--- | :--- |
+| **React** (`react` / `react-dom`) | `^19.3.1` | Construção da interface reativa e gerenciamento de estados |
+| **Vite** (`vite`) | `^8.4.0` | Bundler e servidor de desenvolvimento |
+| **Plugin React** (`@vitejs/plugin-react`) | `^6.3.0` | Integração JSX e Fast Refresh com Vite |
+| **Tailwind CSS** (`tailwindcss`) | `^3.4.19` | Estilização utilitária fiel ao Design System UNI-CET |
+| **PostCSS & Autoprefixer** | `^8.5.34` / `^10.7.1` | Processamento CSS e compatibilidade entre navegadores |
+| **Lucide React** (`lucide-react`) | `^1.87.0` | Biblioteca de ícones vetoriais padronizados |
+| **Oxlint** (`oxlint`) | `^1.94.0` | Linter rápido para verificação estática do código |
 
-### 3.1. Para rodar o projeto em outra máquina (Clonando do GitHub ou Pasta `.zip`)
+---
 
-Qualquer desenvolvedor ou avaliador pode rodar o sistema em menos de 2 minutos seguindo estes 4 passos no terminal:
+## 5. Identidade Visual e Design Tokens
 
-1. **Clonar o repositório (ou extrair o `.zip`) e entrar na pasta do projeto:**
+A interface preserva a identidade institucional do **UNI-CET Centro Universitário**, utilizando a paleta oficial de verdes institucionais combinada a superfícies neutras de alto contraste para leitura rápida de status operacionais.
 
-   ```bash
-   git clone https://github.com/SEU-USUARIO/autocet-unicet.git
-   cd autocet-unicet
-   ```
-
-   *(Se estiver no Windows PowerShell e o caminho tiver espaços, use aspas, ex.: `cd "C:\Users\SeuUsuario\autocet-unicet"`).*
-
-2. **Instalar todas as dependências listadas no `package.json`:**
-
-   ```bash
-   npm install
-   ```
-
-3. **Iniciar o servidor local de desenvolvimento:**
-
-   ```bash
-   npm run dev
-   ```
-
-4. **Acessar no navegador:**
-
-   * Com o terminal aberto (sem pressionar `Ctrl + C`), segure a tecla `Ctrl` e clique no link exibido:
-
-     ```text
-     http://localhost:5173/
-     ```
-
-5. **Gerar build de produção (Opcional — para deploy em servidor da faculdade):**
-
-   ```bash
-   npm run build
-   ```
-
-### 3.2. Como configurar o ambiente do zero no VS Code
-
-Caso precise recriar a estrutura base do projeto do zero em uma nova máquina:
-
-1. **Criar o projeto React com Vite e instalar os pacotes:**
-
-   ```bash
-   npm create vite@latest autocet-unicet -- --template react
-   cd autocet-unicet
-   npm install
-   npm install lucide-react
-   npm install -D tailwindcss@3 postcss autoprefixer
-   npx tailwindcss init -p
-   ```
-
-2. **Configurar o arquivo `tailwind.config.js` na raiz do projeto:**
-
-   ```javascript
-   /** @type {import('tailwindcss').Config} */
-   export default {
-     content: [
-       "./index.html",
-       "./src/**/*.{js,ts,jsx,tsx}",
-     ],
-     theme: {
-       extend: {},
-     },
-     plugins: [],
-   }
-   ```
-
-3. **Substituir o conteúdo do arquivo `src/index.css` pelas diretivas do Tailwind:**
-
-   ```css
-   @tailwind base;
-   @tailwind components;
-   @tailwind utilities;
-   ```
-
-4. **Colar o código da aplicação no arquivo `src/App.jsx`, salvar (`Ctrl + S`) e iniciar com `npm run dev`.**
-
-## 4. Identidade Visual e Design Tokens
-
-A interface preserva rigorosamente a identidade institucional da **UNI-CET Faculdade**, utilizando a paleta oficial de verdes institucionais combinada a superfícies neutras de alto contraste (conformidade WCAG AA/AAA) para leitura rápida de status operacionais.
-
-### 4.1. Paleta de Cores Institucionais e Semânticas
+### 5.1. Paleta de Cores Institucionais e Semânticas
 
 | Token / Função | Nome da Cor | Hexadecimal | Aplicação na Interface |
-| :--- | :--- | :--- | :--- |
-| `--color-primary` | Verde Escuro UNI-CET | `#086B43` | Menu lateral fixo, botões primários de ação, títulos institucionais e ícones ativos |
+| :--- | :--- | :---: | :--- |
+| `--color-primary` | Verde Escuro UNI-CET | `#086B43` | Menu lateral fixo, botões primários, títulos institucionais e ícones ativos |
 | `--color-secondary` | Verde Institucional | `#16834F` | Estados de *hover*, item selecionado no menu lateral e indicadores *Online* |
 | `--color-accent` | Verde Claro | `#A6D9A1` | Ondas institucionais decorativas no rodapé/login, *badges* suaves e realces |
 | `--color-surface-tint` | Verde Pastel Institucional | `#E9F5EC` | Fundo de contêineres de ícones, *pills* de status positivo e andar selecionado |
@@ -129,132 +150,110 @@ A interface preserva rigorosamente a identidade institucional da **UNI-CET Facul
 | `--color-text-primary` | Cinza Escuro | `#26352E` | Títulos de seções, rótulos de controles, métricas e dados de tabelas |
 | `--color-status-success` | Verde Semântico | `#16834F` | Equipamento ligado, porta fechada em segurança, ambiente *Online* e ação com *Sucesso* |
 | `--color-status-warning` | Amarelo Âmbar | `#D97706` | Porta aberta em uso ou alerta operacional preventivo |
-| `--color-status-danger` | Vermelho Semântico | `#DC2626` | Controlador *Offline*, falha de comunicação IoT e confirmação de saída |
+| `--color-status-danger` | Vermelho Semântico | `#DC2626` | Controlador *Offline*, falha de comunicação IoT e confirmação de saída/revogação |
 
-### 4.2. Tipografia e Hierarquia Visual
+### 5.2. Iconografia e Elementos Gráficos
 
-* **Família Tipográfica:** `Inter` e `Poppins` (Sans-serif modernas com excelente legibilidade em telas desktop e mobile).
-* **Escala Tipográfica:**
-  * **Cabeçalho Institucional (`AUTOCET`):** `20px–24px`, peso `800 (ExtraBold)`, cor `#086B43`.
-  * **Títulos de Página (`Selecione o andar`, `Histórico`, `Meu perfil`):** `20px–24px`, peso `700 (Bold)`, cor `#26352E`.
-  * **Títulos de Cards (`Iluminação`, `Porta`, `Ar-condicionado`):** `16px–18px`, peso `700 (Bold)`, cor `#26352E`.
-  * **Subtítulos e Textos Auxiliares:** `12px–14px`, peso `400/500`, cor `#6B7280`.
-  * **Indicadores e Badges (`Online`, `Ligada`, `Fechada`, `22°C`):** `11px–12px`, peso `600 (SemiBold)`, acompanhados de indicador circular (*dot*) para acessibilidade de daltônicos.
-
-### 4.3. Iconografia e Elementos Gráficos
-
-* **Biblioteca de Ícones:** `lucide-react` com espessura de traço padronizada (`stroke-width: 2px`).
-* **Mapeamento Semântico de Ícones:**
+* **Biblioteca de Ícones:** `lucide-react`.
+* **Mapeamento Semântico:**
   * **Iluminação:** `Lightbulb`
   * **Portas:** `DoorClosed` (fechada/segura) e `DoorOpen` (aberta)
-  * **Ar-condicionado:** `Snowflake` com controles `Minus` (`-`) e `Plus` (`+`)
+  * **Ar-condicionado:** `Snowflake` com controles `Minus` (`-`), `Plus` (`+`) e `Power`
   * **Andares / Pavimentos:** `Layers`
   * **Categorias de Ambiente:** Ícone numérico `01` emoldurado para Laboratórios, `DoorClosed` para Salas de Aula, `Package` para Depósito e `Users` para Salas de Reunião/Auditório.
-* **Assinatura Visual Institucional:** Ondas vetoriais em dois tons de verde (`#A6D9A1` e `#16834F`) posicionadas no canto superior esquerdo da tela de Login e na base das telas administrativas.
+* **Assinatura Visual:** Logotipo oficial **UNI-CET Centro Universitário** (`src/assets/unicet_color.png`) e ondas vetoriais decorativas em dois tons de verde (`#A6D9A1` e `#16834F`) no topo da Tela de Login e na base das páginas (`BottomWave`).
 
-## 5. Especificação Funcional e Visual das 6 Telas
+---
 
-O sistema foi estruturado nas seis telas obrigatórias definidas no projeto visual da UNI-CET:
+## 6. Especificação Funcional das 6 Telas
 
-### 5.1. Tela 1 — Login (Autenticação Institucional)
+### 6.1. Tela 1 — Login (`src/pages/Login.jsx`)
+* **Layout Split-Screen:** Coluna esquerda limpa com o logotipo oficial `unicet_color.png`, título **AUTOCET** e subtítulo *Sistema de Automação UNI-CET*; coluna direita com card de autenticação.
+* **Validação Estrita:** Aceita somente e-mails em formato válido previamente cadastrados na Equipe de TI (normalização `.trim().toLowerCase()`) e validação exata de senha.
+* **Recursos:** Botão de mostrar/ocultar senha (`Eye` / `EyeOff`) preservando a posição do cursor e modal **"Esqueci a senha?"** para redefinição direta de senha de usuários cadastrados na TI.
 
-* **Estrutura Visual:** Layout dividido em duas colunas (*Split-Screen*).
-* **Coluna Esquerda (Identidade Institucional):** Apresenta o logotipo oficial vertical da **UNI-CET Faculdade**, o título **AUTOCET**, a descrição *Sistema de Automação UNI-CET*, o slogan *"Tecnologia a serviço da nossa instituição."* e a fotografia institucional da fachada do campus.
-* **Coluna Direita (Formulário de Acesso):** Card branco elevado contendo título *"Acesse o sistema"*, subtítulo *"Faça login para continuar"*, campo de usuário com ícone, campo de senha com botão de visualizar/ocultar (`Eye` / `EyeOff`), botão primário **Entrar** (`#086B43`), mensagens de validação de erro e rodapé informativo *"Acesso exclusivo para a equipe de TI."*
+### 6.2. Tela 2 — Dashboard (`src/pages/Dashboard.jsx`)
+* **Shell Administrativo:** Menu lateral verde escuro (`#086B43`) com logotipo oficial UNI-CET, links para **Início**, **Controles**, **Meu perfil**, **Histórico de Ações** e **Sair**; cabeçalho branco com sino de notificações e menu dropdown do usuário autenticado.
+* **Seleção de Andares:** Quatro cards interativos (**Subsolo**, **1º Andar**, **2º Andar** e **3º Andar**) com contagem de ambientes e status.
+* **Resumo Geral e Monitoramento Rápido:** Contadores reativos de Iluminação, Portas, Ar-condicionado e Status do Sistema (com botão de sincronização imediata), além de atalho direto para ambientes do Subsolo.
 
-### 5.2. Tela 2 — Dashboard (Tela Principal)
+### 6.3. Tela 3 — Meu Perfil (`src/pages/Profile.jsx`)
+* **Foto e Dados do Perfil:** Upload real de foto de perfil (`PNG`, `JPG`, `JPEG` ou `WEBP` até 2 MB via `FileReader`, sincronizada no perfil e no `Header`), botão **Remover foto**, campos editáveis de **Nome**, **Email** e **Cargo** com **Salvar alterações**, modal de **Alterar senha** (validando a senha atual) e botão **Sair do sistema**.
+* **Gestão da Equipe de TI:** Botão **Cadastrar Novo Membro da Equipe de TI** (modal com validação de formato de e-mail, duplicidade e senha mínima de 6 caracteres) e seção **Membros Autorizados da Equipe de TI** com listagem completa e revogação protegida por confirmação.
 
-* **Shell Administrativo:** Menu lateral verde escuro (`#086B43`) à esquerda com logotipo institucional, links para **Início**, **Controles**, **Meu perfil** e **Histórico**, além do botão **Sair** no rodapé. No topo, cabeçalho branco com identificação do sistema, sino de notificações com indicador ativo e menu do usuário autenticado (*Equipe de TI*).
-* **Seleção de Andares:** Quatro cards interativos lado a lado (**Subsolo**, **1º Andar**, **2º Andar** e **3º Andar**) com ícone de camadas, subtítulo *"Salas e Laboratórios"* e contador de ambientes ativos.
-* **Resumo Geral e Status do Sistema:**
-  * **Card Iluminação:** Exibe a contagem em tempo real de lâmpadas ligadas e desligadas (ex.: `12 ligadas` / `8 desligadas`).
-  * **Card Portas:** Exibe a contagem de portas fechadas e abertas (ex.: `18 fechadas` / `2 abertas`).
-  * **Card Ar-condicionado:** Exibe a contagem de aparelhos climatizando e em standby (ex.: `15 ligados` / `5 desligados`).
-  * **Card Status do Sistema:** Mostra o indicador global de conectividade (*"Todos os equipamentos online"* ou alerta de equipamentos *offline*), data e hora da última atualização e botão de sincronização imediata.
+### 6.4. Tela 4 — Seleção de Andares e Ambientes (`src/pages/FloorsAndRooms.jsx`)
+* Seletor horizontal dos 4 pavimentos, barra de pesquisa por sala/laboratório, filtro por status (**Todos**, **Online**, **Offline**) e grid de ambientes com resumo de estado de luz, porta e ar-condicionado.
 
-### 5.3. Tela 3 — Meu Perfil
+### 6.5. Tela 5 — Controle do Ambiente (`src/pages/RoomControl.jsx`)
+* Cabeçalho com botão **Voltar**, badge **Online/Offline** e botão **Simular Offline / Restaurar Conexão Online** para testar cenários de falha de rede.
+* **Três Cards de Dispositivos (`src/components/devices/`):**
+  1. `LightCard.jsx`: controle de **Iluminação** (*Desligar* / *Ligar*).
+  2. `DoorCard.jsx`: controle de **Porta** (*Abrir* com modal de confirmação de segurança / *Fechar*).
+  3. `AcCard.jsx`: controle de **Ar-condicionado** (toggle *Ligado/Desligado* e ajuste de temperatura de `16°C` a `28°C` com `-` e `+`).
+* **Bloqueio Offline Real:** Quando um ambiente está `Offline`, tentativas de comando não alteram o estado do equipamento, exibem notificação de erro e gravam `Falha` no Histórico.
+* **Resumo Inferior (`Status atual`):** Consolida o estado atual dos três equipamentos do ambiente.
 
-* **Gerenciamento de Conta:** Apresenta o avatar institucional do técnico de TI com o botão **Alterar foto**, seguido pelos campos editáveis de **Nome** (`Equipe de TI`), **Email** (`ti@unicet.edu.br`) e **Cargo** (`Técnico de TI`).
-* **Segurança e Sessão:** Botões em formato de lista interativa para **Alterar senha** (abre modal de validação de senha atual e nova senha) e **Sair do sistema** (abre confirmação de encerramento de sessão).
+### 6.6. Tela 6 — Histórico (`src/pages/History.jsx`)
+* Tabela responsiva (desktop) e lista em cards (mobile `< 768px`) com colunas **Data e Hora**, **Usuário**, **Ambiente**, **Equipamento**, **Ação** e **Status** (*Sucesso* ou *Falha*).
+* Filtros por período (*Últimos 7 dias*, *Últimos 30 dias*, *Todo o período*), busca por ambiente, filtro por equipamento e filtro por usuário responsável, além de paginação dinâmica.
 
-### 5.4. Tela 4 — Seleção de Andares e Ambientes
+---
 
-* **Seletor de Pavimentos:** Quatro cards horizontais no topo permitindo alternar entre **Subsolo**, **1º Andar**, **2º Andar** e **3º Andar**, destacando o andar ativo com fundo `#E9F5EC` e borda `#086B43`.
-* **Busca e Filtros:** Barra de pesquisa instantânea (*"Busque por sala ou laboratório..."*) e filtro rápido de disponibilidade (*Todos*, *Online*, *Offline*).
-* **Grid de Ambientes:** Lista em duas colunas apresentando os ambientes do pavimento selecionado (no Subsolo: *Sala 001*, *Sala 002*, *Laboratório 01*, *Laboratório 02*, *Laboratório 03*, *Sala 003*, *Depósito* e *Sala de Reunião*), com ícone específico do tipo de sala, resumo rápido de estado, *badge* **Online/Offline** e seta de navegação para a tela de controle.
+## 7. Diretrizes de UI/UX e Justificativa Tecnológica
 
-### 5.5. Tela 5 — Controle do Ambiente
+| Diretriz / Melhoria | Benefício Operacional para a Equipe de TI |
+| :--- | :--- |
+| **Sincronização Reativa Global (`AutomationContext`)** | Comandos executados na Tela 5 atualizam instantaneamente os indicadores do Dashboard (Tela 2) e registram logs auditáveis com o nome do técnico logado na Tela 6. |
+| **Autenticação e Persistência Local (`localStorage`)** | Credenciais, fotos e novos membros cadastrados pela TI persistem entre recarregamentos da página. |
+| **Confirmação em Ações Críticas** | Modais de confirmação antes de abrir portas remotamente, revogar acesso de membros de TI ou encerrar a sessão. |
+| **Simulador de Estado Offline** | Permite validar alertas vermelhos, bloqueio real de comandos e notificações no cabeçalho sem depender de hardware físico. |
+| **Responsividade Desktop & Mobile** | Menu lateral converte-se em Drawer deslizante e a tabela de histórico adapta-se para cards em telas menores. |
 
-* **Cabeçalho Contextual:** Botão **< Voltar**, título composto pelo nome do ambiente e andar (ex.: **Laboratório 01 — Subsolo**), *badge* de status **Online/Offline** e botão para simular queda/retorno de conexão IoT.
-* **Módulos de Atuação (3 Cards Principais):**
-  1. **Iluminação:** Ícone de lâmpada, *badge* de estado atual (*Ligada* em verde ou *Desligada* em cinza) e botões **Desligar** e **Ligar**.
-  2. **Porta:** Ícone de porta, *badge* de estado atual (*Fechada* ou *Aberta*) e botões **Abrir** (com modal de confirmação de segurança) e **Fechar**.
-  3. **Ar-condicionado:** Ícone de floco de neve, *badge* interativo de estado (*Ligado* / *Desligado*) e seletor de temperatura com botões `-` e `+` e visor central (`22°C`).
-* **Resumo Inferior (`Status atual`):** Três cards horizontais compactos abaixo dos controles consolidando o estado real de Iluminação, Porta e Ar-condicionado do ambiente.
+**Por que React?** A arquitetura orientada a estado reativo e a modularização em componentes reutilizáveis (`devices/`, `layout/`, `ui/`, `pages/`) facilitam a manutenção pela equipe de TI e preparam a camada `src/services/iotApiService.js` para substituição futura por integrações reais via API REST, WebSockets ou broker MQTT.
 
-### 5.6. Tela 6 — Histórico
-
-* **Auditoria Completa:** Tabela estruturada com as colunas **Data e Hora**, **Usuário**, **Ambiente**, **Equipamento**, **Ação** e **Status** (*Sucesso* em verde ou *Falha* em vermelho).
-* **Filtros Avançados:** Seletor de período no canto superior direito (*Últimos 7 dias*, *Últimos 30 dias*, *Todo o período*), barra de pesquisa por ambiente, filtro por equipamento (*Luz*, *Porta*, *Ar-condicionado*) e filtro por usuário responsável.
-* **Paginação:** Controle numérico de páginas (`< 1 2 3 >`) na base da tabela com contador de registros exibidos.
-
-## 6. Diretrizes de UI/UX e Melhorias Implementadas
-
-| Melhoria de UI/UX | Descrição Técnica | Justificativa para a Equipe de TI |
-| :--- | :--- | :--- |
-| **Sincronização Reativa Global** | Qualquer comando executado na Tela 5 atualiza instantaneamente os contadores da Tela 2 e insere um novo log na Tela 6. | Elimina divergências de dados entre telas e oferece visão real do campus sem necessidade de *refresh* manual. |
-| **Confirmação em Comandos Críticos** | Modal de confirmação antes de abrir portas remotamente ou encerrar a sessão do usuário. | Previne destravamentos acidentais de laboratórios e salas restritas (*Poka-Yoke*). |
-| **Simulador de Estado Offline** | Permite alternar um ambiente entre *Online* e *Offline* na Tela 5 para testar falhas de rede. | Demonstra visualmente o bloqueio de comandos, os indicadores vermelhos e os alertas no sino de notificações. |
-| **Feedback Multicamada** | Estados de carregamento (*spinner*), mudança de cor dos *badges* e notificações *Toast* a cada ação. | Garante que o operador saiba exatamente quando o comando está em trânsito e quando foi confirmado pelo controlador. |
-| **Adaptação Mobile (Drawer & Cards)** | Menu lateral transforma-se em *Drawer* deslizante e a tabela de histórico converte-se em cards verticais em telas `< 768px`. | Permite que técnicos de TI operem o AUTOCET pelo celular diretamente nos corredores da faculdade. |
-
-## 7. Justificativa da Tecnologia: Por que React?
-
-1. **Arquitetura Orientada a Estados em Tempo Real:** Dashboards de automação predial lidam com dezenas de variáveis mutáveis (estado de lâmpadas, travas, temperaturas e conectividade). O modelo reativo do React garante que a interface seja sempre um reflexo fiel do estado atual dos dispositivos.
-2. **Componentização e Manutenibilidade:** Elementos recorrentes como cards de equipamentos, *badges* de status, cabeçalhos e modais são isolados em componentes reutilizáveis, reduzindo duplicação de código e facilitando a evolução do sistema pela equipe de TI da UNI-CET.
-3. **Performance com Virtual DOM:** Quando integrado a sensores reais via WebSockets ou MQTT, o React atualiza no DOM apenas o indicador específico que mudou (por exemplo, a temperatura de uma única sala), mantendo alta performance e baixo consumo de bateria em dispositivos móveis.
-4. **Preparação para Integração IoT Real:** A separação entre estado de interface e serviços permite acoplar facilmente uma API REST (Node.js, Python/FastAPI) ou um broker MQTT (Mosquitto/ESP32) substituindo apenas a função de despacho de comandos.
+---
 
 ## 8. Estrutura de Pastas do Projeto
 
 ```text
 autocet-unicet/
+├── index.html                        # HTML raiz (pt-BR)
+├── package.json                      # Dependências e scripts (dev, build, lint, preview)
+├── vite.config.js                    # Configuração do Vite + Plugin React
+├── tailwind.config.js                # Configuração do Tailwind CSS
+├── postcss.config.js                 # Pipeline PostCSS (Tailwind + Autoprefixer)
 ├── public/
-│   └── assets/
-│       ├── unicet_logo_vert.png      # Logotipo vertical oficial UNI-CET
-│       ├── unicet_logo_horiz.png     # Logotipo horizontal oficial UNI-CET
-│       └── unicet_building.jpg       # Fotografia institucional do campus
-├── src/
-│   ├── components/
-│   │   ├── layout/
-│   │   │   ├── Sidebar.jsx           # Menu lateral fixo (Desktop) e Drawer (Mobile)
-│   │   │   ├── Header.jsx            # Barra superior com notificações e perfil
-│   │   │   └── BottomWave.jsx        # Ondas institucionais decorativas no rodapé
-│   │   ├── ui/
-│   │   │   ├── StatusBadge.jsx       # Indicadores semânticos (Online, Ligada, Fechada, Offline)
-│   │   │   ├── RoomTypeIcon.jsx      # Ícones categorizados por tipo de ambiente
-│   │   │   ├── ConfirmModal.jsx      # Modal de segurança para portas e logout
-│   │   │   └── Toast.jsx             # Feedback flutuante de operações IoT
-│   │   └── devices/
-│   │       ├── LightCard.jsx         # Card de controle de iluminação
-│   │       ├── DoorCard.jsx          # Card de controle de porta eletromagnética
-│   │       └── AcCard.jsx            # Card de controle de climatização e temperatura
-│   ├── context/
-│   │   └── AutomationContext.jsx     # Estado global dos 20 ambientes, métricas e logs
-│   ├── pages/
-│   │   ├── Login.jsx                 # 1. Tela de Login
-│   │   ├── Dashboard.jsx             # 2. Tela Principal (Andares e Resumo Geral)
-│   │   ├── Profile.jsx               # 3. Tela Meu Perfil
-│   │   ├── FloorsAndRooms.jsx        # 4. Tela de Seleção de Andares e Ambientes
-│   │   ├── RoomControl.jsx           # 5. Tela de Controle do Ambiente
-│   │   └── History.jsx               # 6. Tela de Histórico de Ações
-│   ├── services/
-│   │   └── iotApiService.js          # Camada de comunicação (Simulação / REST / MQTT)
-│   ├── App.jsx                       # Orquestração de rotas e layout
-│   ├── index.css                     # Diretivas do Tailwind CSS
-│   └── main.jsx                      # Ponto de entrada da aplicação React
-├── tailwind.config.js                # Configuração de cores e tokens da UNI-CET
-├── postcss.config.js                 # Configuração do PostCSS e Autoprefixer
-├── package.json                      # Dependências (react, tailwindcss, lucide-react)
-└── README.md                         # Documentação técnica e guia de execução
+│   ├── favicon.svg                   # Ícone da aplicação
+│   └── icons.svg                     # Assets auxiliares públicos
+└── src/
+    ├── assets/
+    │   └── unicet_color.png          # Logotipo oficial UNI-CET Centro Universitário
+    ├── components/
+    │   ├── devices/
+    │   │   ├── AcCard.jsx            # Controle de Ar-condicionado (- / °C / +)
+    │   │   ├── DoorCard.jsx          # Controle de Porta com confirmação de segurança
+    │   │   └── LightCard.jsx         # Controle de Iluminação
+    │   ├── layout/
+    │   │   ├── BottomWave.jsx        # Ondas decorativas institucionais do rodapé
+    │   │   ├── Header.jsx            # Cabeçalho com notificações e perfil do usuário
+    │   │   └── Sidebar.jsx           # Menu lateral fixo (Desktop) e Drawer (Mobile)
+    │   └── ui/
+    │       ├── ConfirmModal.jsx      # Modais de confirmação, troca de senha e documentação
+    │       ├── RoomTypeIcon.jsx      # Ícones categorizados por tipo de ambiente
+    │       ├── StatusBadge.jsx       # Badges de status e identidade visual UNI-CET
+    │       └── Toast.jsx             # Notificações flutuantes de feedback
+    ├── context/
+    │   └── AutomationContext.jsx     # Estado global (IoT, autenticação TI, localStorage e logs)
+    ├── pages/
+    │   ├── Login.jsx                 # Tela 1 — Login e recuperação de senha
+    │   ├── Dashboard.jsx             # Tela 2 — Seleção de andares e Resumo Geral
+    │   ├── Profile.jsx               # Tela 3 — Meu Perfil, foto e gestão de membros TI
+    │   ├── FloorsAndRooms.jsx        # Tela 4 — Seleção de andares e busca de ambientes
+    │   ├── RoomControl.jsx           # Tela 5 — Controle individual do ambiente e modo Offline
+    │   └── History.jsx               # Tela 6 — Histórico auditável com filtros e paginação
+    ├── services/
+    │   └── iotApiService.js          # Dados iniciais (20 ambientes, 4 andares) e simulação IoT
+    ├── App.jsx                       # Orquestração principal das telas
+    ├── index.css                     # Diretivas do Tailwind CSS
+    └── main.jsx                      # Ponto de entrada React
 ```
