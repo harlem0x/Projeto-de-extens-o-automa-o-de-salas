@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
 import {
-  INITIAL_ROOMS,
   INITIAL_LOGS,
   getCurrentTimestamp
 } from '../services/iotApiService';
 
 import { buildRoomCommandBatch } from '../services/roomCommands';
+import { createRoom, loadRoomRegistry, saveRoomRegistry } from '../services/roomRegistry';
 
 export const AutomationContext = createContext(null);
 
@@ -101,7 +101,7 @@ const toPublicProfile = (user) => ({
 });
 
 export function AutomationProvider({ children }) {
-  // Navegação principal: 'login' | 'dashboard' | 'floors' | 'room-control' | 'history' | 'profile'
+  // Navegação principal: 'login' | 'dashboard' | 'floors' | 'room-control' | 'history' | 'profile' | 'rooms'
   const [currentScreen, setCurrentScreen] = useState('login');
   const [selectedFloor, setSelectedFloor] = useState('Subsolo');
   const [selectedRoomId, setSelectedRoomId] = useState('sub-lab-01');
@@ -126,7 +126,8 @@ export function AutomationProvider({ children }) {
   });
 
   // Estado dos Ambientes (IoT Simulation State)
-  const [rooms, setRooms] = useState(INITIAL_ROOMS);
+  const [rooms, setRooms] = useState(() => loadRoomRegistry({ getItem: (key) => window.localStorage.getItem(key) }));
+  const activeRooms = useMemo(() => rooms.filter((room) => room.active !== false), [rooms]);
   const [logs, setLogs] = useState(INITIAL_LOGS);
   const [lastSync, setLastSync] = useState('10/12/2026 às 14:35');
   const [loadingAction, setLoadingAction] = useState(null); // ex: 'light', 'door', 'ac', 'temp'
@@ -462,20 +463,20 @@ export function AutomationProvider({ children }) {
 
   // Ambiente selecionado atualmente na Tela 5
   const selectedRoom = useMemo(
-    () => rooms.find((r) => r.id === selectedRoomId) || rooms[0],
-    [rooms, selectedRoomId]
+    () => activeRooms.find((r) => r.id === selectedRoomId),
+    [activeRooms, selectedRoomId]
   );
 
   // Indicadores calculados em tempo real para o Dashboard (Tela 2)
   const metrics = useMemo(() => {
-    const total = rooms.length;
-    const onlineCount = rooms.filter((r) => r.online).length;
+    const total = activeRooms.length;
+    const onlineCount = activeRooms.filter((r) => r.online).length;
     const offlineCount = total - onlineCount;
-    const lightsOn = rooms.filter((r) => r.light).length;
+    const lightsOn = activeRooms.filter((r) => r.light).length;
     const lightsOff = total - lightsOn;
-    const doorsClosed = rooms.filter((r) => !r.doorOpen).length;
+    const doorsClosed = activeRooms.filter((r) => !r.doorOpen).length;
     const doorsOpen = total - doorsClosed;
-    const acOn = rooms.filter((r) => r.acOn).length;
+    const acOn = activeRooms.filter((r) => r.acOn).length;
     const acOff = total - acOn;
 
     return {
@@ -489,7 +490,7 @@ export function AutomationProvider({ children }) {
       acOn,
       acOff
     };
-  }, [rooms]);
+  }, [activeRooms]);
 
   // Registra ação no Histórico e atualiza timestamp do sistema
   const registerAuditLog = (room, equipment, action, status = 'Sucesso') => {
@@ -512,7 +513,10 @@ export function AutomationProvider({ children }) {
   // Executa comando simulado IoT com feedback de carregamento e bloqueio real quando Offline
   const executeRoomCommand = (roomId, commandType, nextValue, customLabel) => {
     const targetRoom = rooms.find((r) => r.id === roomId);
-    if (!targetRoom) return;
+    if (!targetRoom || targetRoom.active === false) {
+      showToast('A sala está desativada ou não está disponível para controle.', 'error');
+      return;
+    }
 
     if (!targetRoom.online && commandType !== 'toggleOnline') {
       showToast(
@@ -593,6 +597,38 @@ export function AutomationProvider({ children }) {
     }
   };
 
+  const persistRoomRegistry = (nextRooms) => {
+    try {
+      saveRoomRegistry(window.localStorage, nextRooms);
+      setRooms(nextRooms);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Não foi possível salvar as salas neste navegador. Verifique o armazenamento disponível e tente novamente.' };
+    }
+  };
+
+  const registerRoom = (input) => {
+    const result = createRoom(rooms, input, `room-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`);
+    if (!result.ok) return result;
+    const saved = persistRoomRegistry([...rooms, result.room]);
+    if (!saved.ok) return saved;
+    registerAuditLog(result.room, 'Ambiente', 'Cadastrar sala');
+    showToast(`${result.room.name} cadastrada com sucesso.`, 'success');
+    return result;
+  };
+
+  const setRoomActive = (roomId, active) => {
+    if (loadingAction) return { ok: false, error: 'Aguarde o comando em andamento antes de alterar a sala.' };
+    const room = rooms.find((item) => item.id === roomId);
+    if (!room) return { ok: false, error: 'Sala não encontrada.' };
+    if ((room.active !== false) === active) return { ok: true };
+    const saved = persistRoomRegistry(rooms.map((item) => item.id === roomId ? { ...item, active } : item));
+    if (!saved.ok) return saved;
+    registerAuditLog(room, 'Ambiente', active ? 'Ativar sala' : 'Desativar sala');
+    showToast(`${room.name} ${active ? 'ativada' : 'desativada'}.`, 'success');
+    return { ok: true };
+  };
+
   // Solicitação de Logout com confirmação
   const requestLogout = () => {
     setMobileMenuOpen(false);
@@ -619,6 +655,7 @@ export function AutomationProvider({ children }) {
 
   // Navegação rápida para controle de um ambiente (Tela 4 -> Tela 5)
   const openRoomControl = (room) => {
+    if (!room || room.active === false) return;
     setSelectedRoomId(room.id);
     setSelectedFloor(room.floor);
     setCurrentScreen('room-control');
@@ -634,7 +671,10 @@ export function AutomationProvider({ children }) {
     selectedRoom,
     mobileMenuOpen,
     setMobileMenuOpen,
-    rooms,
+    rooms: activeRooms,
+    allRooms: rooms,
+    registerRoom,
+    setRoomActive,
     setRooms,
     logs,
     setLogs,

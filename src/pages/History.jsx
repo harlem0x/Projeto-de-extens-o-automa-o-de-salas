@@ -21,7 +21,7 @@ export default function History() {
   const [historyPage, setHistoryPage] = useState(1);
 
   const uniqueUsers = ['Todos', ...Array.from(new Set(logs.map((l) => l.user)))];
-  const equipmentOptions = ['Todos', 'Luz', 'Porta', 'Ar-condicionado'];
+  const equipmentOptions = ['Todos', 'Luz', 'Porta', 'Ar-condicionado', 'Ambiente'];
 
   // Histórico filtrado e paginado para a Tela 6
   const filteredLogs = useMemo(() => {

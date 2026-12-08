@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, Sliders, User, LogOut, History, X } from 'lucide-react';
+import { LayoutDashboard, Sliders, User, LogOut, History, Building2, X } from 'lucide-react';
 import { useAutomation } from '../../context/AutomationContext';
 import { UnicetBrandVertical } from '../ui/StatusBadge';
 
@@ -19,6 +19,17 @@ export default function Sidebar() {
       : currentScreen === 'profile'
       ? 'perfil'
       : 'controles';
+
+  const roomsNav = (
+    <button
+      onClick={() => { setCurrentScreen('rooms'); setMobileMenuOpen(false); }}
+      aria-current={currentScreen === 'rooms' ? 'page' : undefined}
+      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold transition-colors ${currentScreen === 'rooms' ? 'bg-[#16834F] text-white' : 'text-white/85 hover:bg-white/10'}`}
+    >
+      <Building2 className="w-5 h-5 shrink-0" />
+      <span>Gerenciar salas</span>
+    </button>
+  );
 
   return (
     <>
@@ -55,6 +66,8 @@ export default function Sidebar() {
               <Sliders className="w-4 h-4 shrink-0" />
               <span>Controles</span>
             </button>
+
+            {roomsNav}
 
             <button
               onClick={() => setCurrentScreen('profile')}
@@ -107,7 +120,7 @@ export default function Sidebar() {
             className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-64 bg-[#086B43] text-white flex flex-col justify-between h-full z-10 shadow-2xl">
+          <aside className="relative w-64 overflow-y-auto bg-[#086B43] text-white flex flex-col justify-between h-full z-10 shadow-2xl">
             <div>
               <div className="p-4 flex items-center justify-between gap-3 border-b border-white/10">
                 <div className="flex-1 min-w-0">
@@ -123,7 +136,7 @@ export default function Sidebar() {
               </div>
 
               <nav className="mt-4 px-3 space-y-1.5">
-                <button
+                    <button
                   onClick={() => {
                     setCurrentScreen('dashboard');
                     setMobileMenuOpen(false);
@@ -152,6 +165,8 @@ export default function Sidebar() {
                   <Sliders className="w-4 h-4" />
                   <span>Controles</span>
                 </button>
+
+                {roomsNav}
 
                 <button
                   onClick={() => {

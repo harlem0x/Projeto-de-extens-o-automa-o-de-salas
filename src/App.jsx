@@ -11,6 +11,7 @@ import Profile from './pages/Profile';
 import FloorsAndRooms from './pages/FloorsAndRooms';
 import RoomControl from './pages/RoomControl';
 import History from './pages/History';
+import RoomManagement from './pages/RoomManagement';
 
 function AutocetShell() {
   const { currentScreen, userProfile } = useAutomation();
@@ -41,6 +42,7 @@ function AutocetShell() {
             {currentScreen === 'floors' && <FloorsAndRooms />}
             {currentScreen === 'room-control' && <RoomControl />}
             {currentScreen === 'history' && <History />}
+            {currentScreen === 'rooms' && <RoomManagement />}
           </main>
 
           <Footer />

@@ -6,7 +6,7 @@ export const ROOM_DEVICE_COMMANDS = [
 
 // Estados offline não impedem a alternância dos dispositivos disponíveis.
 export function shouldActivateRoomDevices(rooms, command) {
-  const onlineRooms = rooms.filter((room) => room.online);
+  const onlineRooms = rooms.filter((room) => room.active !== false && room.online);
   const devices = ROOM_DEVICE_COMMANDS.filter((device) => command === 'general' || device.key === command);
   return !onlineRooms.length || !onlineRooms.every((room) => devices.every((device) => room[device.field]));
 }
@@ -19,7 +19,7 @@ export function buildRoomCommandBatch(rooms, roomIds, command, enabled) {
   let changedCount = 0;
   let offlineCount = 0;
   const nextRooms = rooms.map((room) => {
-    if (!ids.has(room.id) || !devices.length) return room;
+    if (!ids.has(room.id) || room.active === false || !devices.length) return room;
     if (!room.online) offlineCount += 1;
     const nextRoom = { ...room };
     devices.forEach((device) => {

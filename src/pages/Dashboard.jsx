@@ -204,8 +204,8 @@ export default function Dashboard() {
             <button key={room.id} onClick={() => openRoomControl(room)} className="w-full text-left flex items-center gap-3 border border-red-100 bg-red-50 rounded-xl p-3 text-red-700 hover:bg-red-100 transition-colors">
               <WifiOff className="w-4 h-4 shrink-0" /><span className="flex-1 text-sm"><span className="font-semibold block">{room.name} · {room.floor}</span>Offline · abrir controle</span><ArrowUpRight className="w-4 h-4" />
             </button>
-          ))}</div> : <div className="rounded-xl bg-[#E9F5EC]/60 p-5 flex items-center gap-3"><CheckCircle2 className="w-6 h-6 text-[#16834F] shrink-0" /><div><p className="text-base font-semibold text-[#086B43]">{visibleRooms.length ? 'Todos os ambientes estão online' : 'Nenhum ambiente cadastrado'}</p><p className="text-sm text-gray-500 mt-1">{onlineRooms.length} ambientes conectados no filtro selecionado.</p></div></div>}
-          <p className="text-sm text-gray-500 mt-5 leading-relaxed">Os indicadores refletem a simulação atual. O histórico e os estados dos equipamentos são reiniciados ao recarregar a aplicação.</p>
+          ))}</div> : <div className="rounded-xl bg-[#E9F5EC]/60 p-5 flex items-center gap-3"><CheckCircle2 className="w-6 h-6 text-[#16834F] shrink-0" /><div><p className="text-base font-semibold text-[#086B43]">{visibleRooms.length ? 'Todos os ambientes estão online' : 'Nenhum ambiente ativo'}</p><p className="text-sm text-gray-500 mt-1">{onlineRooms.length} ambientes conectados no filtro selecionado.</p></div></div>}
+          <p className="text-sm text-gray-500 mt-5 leading-relaxed">Os indicadores consideram somente salas ativas e refletem a simulação atual. O histórico e os estados dos equipamentos são reiniciados ao recarregar a aplicação.</p>
         </section>
       </div>
     </div>

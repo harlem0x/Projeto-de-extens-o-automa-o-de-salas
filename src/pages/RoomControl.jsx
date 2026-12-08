@@ -23,6 +23,14 @@ export default function RoomControl() {
     executeRoomCommand
   } = useAutomation();
 
+  if (!room) return (
+    <div className="bg-white border border-gray-200 rounded-2xl p-8 space-y-4">
+      <h2 className="text-2xl font-bold">Sala indisponível</h2>
+      <p>Esta sala está desativada ou não está cadastrada.</p>
+      <button onClick={() => setCurrentScreen('rooms')} className="px-4 py-3 rounded-xl bg-[#086B43] text-white font-semibold">Gerenciar salas</button>
+    </div>
+  );
+
   return (
     <div className="space-y-6">
       {/* Link Voltar + Cabeçalho do Ambiente Selecionado */}

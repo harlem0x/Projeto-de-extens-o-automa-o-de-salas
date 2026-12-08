@@ -7,7 +7,7 @@
     "dev": "vite --host --open",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node --test src/services/roomCommands.test.js",
+    "test": "node --test src/services/*.test.js",
     "preview": "vite preview"
   },
   "dependencies": {

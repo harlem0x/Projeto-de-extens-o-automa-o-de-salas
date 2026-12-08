@@ -18,7 +18,7 @@ Desenvolvido pelas turmas **2024.2 e 2025.1** do curso de **Sistemas para Intern
 
 ## Sobre o projeto
 
-O AUTOCET reúne um dashboard de uso, controles individuais e em lote, histórico de ações e gestão local da equipe de TI. A demonstração inclui **20 ambientes**, distribuídos entre **Subsolo, 1º Andar, 2º Andar e 3º Andar**.
+O AUTOCET reúne um dashboard de uso, controles individuais e em lote, histórico de ações, cadastro de salas e gestão local da equipe de TI. A demonstração começa com **20 ambientes**, distribuídos entre **Subsolo, 1º Andar, 2º Andar e 3º Andar**.
 
 A aplicação funciona como uma **simulação de automação IoT no navegador**. Os comandos atualizam o estado compartilhado das telas e registram ações no histórico, sem conexão com equipamentos físicos ou servidor de autenticação.
 
@@ -123,6 +123,20 @@ Tabela com uma linha por ambiente e cinco colunas: **Sala, Porta, Iluminação, 
 - Nome da sala como atalho para o controle detalhado.
 - Todas as linhas no fluxo de rolagem da página, com cabeçalho das colunas fixo abaixo do cabeçalho da aplicação.
 
+### Gerenciar salas
+
+Tela acessível pelo menu **Gerenciar salas**, em computadores e celulares.
+
+- Cadastro de nome, andar e tipo de ambiente, com opção de disponibilizar a sala imediatamente.
+- Validação de nome obrigatório com até 80 caracteres e prevenção de nomes duplicados no mesmo andar, inclusive entre salas desativadas.
+- Busca por nome e filtros por andar e situação do cadastro.
+- Ativação e desativação por switch, sem excluir o cadastro ou os registros anteriores.
+- Salas ativas entram automaticamente nos controles, indicadores de equipamentos e alertas de conexão.
+- Salas desativadas são excluídas dos comandos individuais e em lote; o histórico anterior continua disponível.
+- Cadastro e situação de ativação persistidos no navegador. Se não for possível salvar, a tela informa o erro e não aplica a alteração.
+
+Novas salas começam online na simulação, com porta fechada, iluminação e ar desligados. **Ativa/desativada** define a disponibilidade administrativa da sala; **online/offline** indica a conexão simulada. Desativar uma sala não envia comandos aos dispositivos.
+
 ### Controle detalhado do ambiente
 
 - Ligar e desligar iluminação.
@@ -205,7 +219,8 @@ A escala tipográfica é configurada em [tailwind.config.js](tailwind.config.js)
 | --- | --- | --- |
 | Usuários cadastrados, senhas, dados do perfil e fotos | `localStorage` do navegador | Permanecem disponíveis nesse navegador e nessa origem. |
 | ID do usuário ativo | `localStorage` do navegador | Permanece salvo; a navegação inicia novamente no login. |
-| Estados dos equipamentos, conexão dos ambientes e histórico de ações | Estado React em memória | Retornam aos dados iniciais da demonstração. |
+| Cadastro das salas (nome, andar e tipo) e situação ativa/desativada | `localStorage` do navegador | Permanecem disponíveis nesse navegador e nessa origem. |
+| Estados dos equipamentos, conexão dos ambientes e histórico de ações | Estado React em memória | Retornam aos dados iniciais da demonstração; salas novas começam com equipamentos desligados e porta fechada. |
 | Filtros e navegação | Estado React em memória | Retornam aos valores iniciais. |
 
 A autenticação e a recuperação de senha são locais, e as senhas da demonstração são armazenadas em texto no `localStorage`. O projeto não implementa autenticação de produção nem compartilhamento de dados entre navegadores.
@@ -225,9 +240,9 @@ Execute na raiz do projeto:
 | `npm run build` | Gera a aplicação de produção em `dist/`. |
 | `npm run preview` | Serve o build de produção para conferência local; execute o build antes. |
 | `npm run lint` | Executa a análise estática com Oxlint. |
-| `npm test` | Executa os testes dos comandos em lote com o test runner do Node.js. |
+| `npm test` | Executa os testes dos comandos em lote e do cadastro de salas com o test runner do Node.js. |
 
-Os testes cobrem alterações restritas às salas selecionadas, ativação e desativação geral, bloqueio de salas offline, prevenção de duplicidade, seleção vazia e alternância das colunas.
+Os testes cobrem validação e persistência do cadastro, bloqueio de salas desativadas, alterações restritas às salas selecionadas, ativação e desativação geral, bloqueio de salas offline, prevenção de duplicidade, seleção vazia e alternância das colunas.
 
 ## Tecnologias
 
@@ -271,13 +286,16 @@ As dependências são declaradas em [package.json](package.json), com resoluçã
     │   ├── Login.jsx
     │   ├── Dashboard.jsx
     │   ├── FloorsAndRooms.jsx      # Tabela de controles e filtros
+    │   ├── RoomManagement.jsx      # Cadastro, ativação e desativação de salas
     │   ├── RoomControl.jsx         # Controle detalhado de um ambiente
     │   ├── History.jsx
     │   └── Profile.jsx
     ├── services/
     │   ├── iotApiService.js        # Ambientes, registros e timestamps demonstrativos
     │   ├── roomCommands.js         # Regras de comandos em lote
-    │   └── roomCommands.test.js    # Testes das regras de comandos
+    │   ├── roomCommands.test.js    # Testes das regras de comandos
+    │   ├── roomRegistry.js         # Validação e persistência do cadastro de salas
+    │   └── roomRegistry.test.js    # Testes do cadastro e da ativação
     ├── App.jsx                     # Composição das telas
     ├── index.css                   # Estilos globais e cabeçalho fixo da tabela
     └── main.jsx                    # Entrada da aplicação
@@ -285,6 +303,6 @@ As dependências são declaradas em [package.json](package.json), com resoluçã
 
 ## Créditos
 
-**Desenvolvido pelas turmas 2024.2 e 2025.1 do curso de Sistemas para Internet do UNI-CET Centro Universitário.**
+**Desenvolvido pelas turmas 2024.2 e 2025.1 do curso de Sistemas para Internet do Centro Universitário UNI-CET.**
 
 Projeto de extensão de automação de salas voltado à demonstração do monitoramento e controle dos ambientes acadêmicos.
