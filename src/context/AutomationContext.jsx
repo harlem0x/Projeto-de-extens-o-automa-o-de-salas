@@ -5,6 +5,8 @@ import {
   getCurrentTimestamp
 } from '../services/iotApiService';
 
+import { buildRoomCommandBatch } from '../services/roomCommands';
+
 export const AutomationContext = createContext(null);
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -563,6 +565,34 @@ export function AutomationProvider({ children }) {
     }, 360);
   };
 
+  // Comandos da tabela: uma atualização compartilhada para todas as salas filtradas.
+  const executeRoomCommands = (roomIds, command, enabled) => {
+    if (loadingAction) {
+      showToast('Aguarde a operação em andamento e tente novamente.', 'info');
+      return;
+    }
+    const batch = buildRoomCommandBatch(rooms, roomIds, command, enabled);
+    if (batch.entries.length) {
+      const timestamp = getCurrentTimestamp();
+      const batchId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      setRooms(batch.rooms);
+      setLogs((prev) => [
+        ...batch.entries.map((entry, index) => ({
+          ...entry, id: `log-${batchId}-${index}`, timestamp, period: '7d', user: userProfile.name
+        })),
+        ...prev
+      ]);
+      setLastSync(timestamp.replace(' - ', ' às '));
+    }
+    if (batch.offlineCount) {
+      showToast(`${batch.changedCount} dispositivo(s) atualizado(s). ${batch.offlineCount} ambiente(s) offline: comandos não executados.`, 'warning');
+    } else {
+      showToast(batch.changedCount
+        ? `${batch.changedCount} dispositivo(s) ${enabled ? 'ativado(s)' : 'desativado(s)'}.`
+        : 'Os dispositivos selecionados já estão no estado solicitado.', 'success');
+    }
+  };
+
   // Solicitação de Logout com confirmação
   const requestLogout = () => {
     setMobileMenuOpen(false);
@@ -636,6 +666,7 @@ export function AutomationProvider({ children }) {
     showToast,
     registerAuditLog,
     executeRoomCommand,
+    executeRoomCommands,
     requestLogout,
     openFloorEnvironments,
     openRoomControl

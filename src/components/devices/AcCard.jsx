@@ -15,13 +15,13 @@ export default function AcCard({ room }) {
               ? 'bg-red-50 text-red-500'
               : room.acOn
               ? 'bg-[#E9F5EC] text-[#086B43]'
-              : 'bg-gray-100 text-gray-400'
+              : 'bg-gray-100 text-gray-500'
           }`}
         >
           <Snowflake className="w-9 h-9" />
         </div>
 
-        <h3 className="text-lg font-bold text-[#26352E]">Ar-condicionado</h3>
+        <h3 className="text-xl font-bold text-[#26352E]">Ar-condicionado</h3>
 
         {/* Badge de Status Atual + Toggle Ligar/Desligar */}
         <div className="mt-3 flex items-center gap-2">
@@ -37,7 +37,7 @@ export default function AcCard({ room }) {
                   action: room.acOn ? 'Desligar' : 'Ligar'
                 })
               }
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-sm font-semibold transition-all ${
                 room.acOn
                   ? 'bg-[#E9F5EC] text-[#086B43] hover:bg-[#d5ebd9]'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'

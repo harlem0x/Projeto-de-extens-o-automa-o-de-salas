@@ -1,339 +1,213 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  Activity,
-  ChevronRight,
-  Layers,
-  History,
-  Lightbulb,
-  DoorClosed,
-  Snowflake,
-  Clock,
-  RefreshCw
+  Activity, ArrowUpRight, CheckCircle2, DoorClosed, DoorOpen, History,
+  Layers, Lightbulb, Snowflake, Wifi, WifiOff
 } from 'lucide-react';
 import { useAutomation } from '../context/AutomationContext';
-import { FLOORS, getCurrentTimestamp } from '../services/iotApiService';
-import RoomTypeIcon from '../components/ui/RoomTypeIcon';
-import StatusBadge from '../components/ui/StatusBadge';
+import { FLOORS } from '../services/iotApiService';
 
+const percent = (value, total) => total ? Math.round(value / total * 100) : 0;
+const panel = 'bg-white rounded-2xl border border-gray-200/80 shadow-sm p-5 sm:p-6';
+
+function Indicator({ icon: Icon, label, value, detail, count, total, color }) {
+  return (
+    <article className={panel}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-gray-500">{label}</p>
+        <span className="rounded-xl p-2.5" style={{ backgroundColor: `${color}12`, color }}>
+          <Icon className="w-4 h-4" aria-hidden="true" />
+        </span>
+      </div>
+      <p className="text-4xl font-bold tracking-tight text-[#26352E] mt-3">{value}</p>
+      <p className="text-sm text-gray-500 mt-1.5">{detail}</p>
+      <div className="h-1.5 rounded-full bg-gray-100 mt-5 overflow-hidden" aria-hidden="true">
+        <div className="h-full rounded-full transition-all" style={{ width: `${percent(count, total)}%`, backgroundColor: color }} />
+      </div>
+    </article>
+  );
+}
+
+// As barras usam contagens do estado compartilhado e do histórico da sessão.
 export default function Dashboard() {
-  const {
-    rooms,
-    metrics,
-    lastSync,
-    setLastSync,
-    setCurrentScreen,
-    openFloorEnvironments,
-    openRoomControl,
-    showToast
-  } = useAutomation();
+  const { rooms, logs, lastSync, setCurrentScreen, openFloorEnvironments, openRoomControl } = useAutomation();
+  const [floor, setFloor] = useState('all');
+  const visibleRooms = rooms.filter((room) => floor === 'all' || room.floor === floor);
+  const visibleLogs = logs.filter((log) => floor === 'all' || log.floor === floor);
+  const onlineRooms = visibleRooms.filter((room) => room.online);
+  const offlineRooms = visibleRooms.filter((room) => !room.online);
+  const active = onlineRooms.filter((room) => room.light || room.acOn).length;
+  const lights = onlineRooms.filter((room) => room.light).length;
+  const ac = onlineRooms.filter((room) => room.acOn).length;
+  const doors = onlineRooms.filter((room) => room.doorOpen).length;
+  const closedDoors = onlineRooms.length - doors;
+  const success = visibleLogs.filter((log) => log.status === 'Sucesso').length;
+  const dailyCounts = new Map();
+  visibleLogs.forEach((log) => {
+    const date = log.timestamp.split(' - ')[0];
+    const [day, month, year] = date.split('/');
+    const key = `${year}-${month}-${day}`;
+    const entry = dailyCounts.get(key) || { date, success: 0, failure: 0 };
+    if (log.status === 'Sucesso') entry.success += 1;
+    else entry.failure += 1;
+    dailyCounts.set(key, entry);
+  });
+  const days = [...dailyCounts.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(-7).map(([, entry]) => entry);
+  const maxActions = Math.max(1, ...days.map((day) => day.success + day.failure));
+  const equipment = [
+    { label: 'Iluminação ligada', icon: Lightbulb, count: lights, color: '#16834F' },
+    { label: 'Ar-condicionado ligado', icon: Snowflake, count: ac, color: '#0284C7' },
+    { label: 'Portas abertas', icon: DoorOpen, count: doors, color: '#D97706' }
+  ];
 
   return (
-    <div className="space-y-7">
-      {/* Seção: Selecione o andar */}
-      <section>
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 className="text-lg sm:text-xl font-bold text-[#26352E]">
-            Selecione o andar
-          </h2>
-          <span className="text-xs text-gray-500 flex items-center gap-1.5">
-            <Activity className="w-3.5 h-3.5 text-[#086B43]" />
-            Clique em um andar para gerenciar suas salas e laboratórios
-          </span>
+    <div className="space-y-6">
+      <section className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-bold tracking-[0.18em] text-[#16834F] uppercase mb-2">Visão geral do campus</p>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#26352E]">Dashboard de uso</h2>
+          <p className="text-base text-gray-500 mt-2">Acompanhe a utilização dos ambientes e a atividade da automação.</p>
         </div>
+        <label className="text-sm font-semibold text-gray-600 flex flex-col gap-1.5">
+          Filtrar por andar
+          <select value={floor} onChange={(event) => setFloor(event.target.value)} className="bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-base text-[#26352E] min-w-44 focus:outline-none focus:ring-2 focus:ring-[#16834F]">
+            <option value="all">Todos os andares</option>
+            {FLOORS.map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </label>
+      </section>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {FLOORS.map((floorName) => {
-            const roomsInFloor = rooms.filter((r) => r.floor === floorName);
-            const activeCount = roomsInFloor.filter(
-              (r) => r.light || r.acOn
-            ).length;
-            const offlineInFloor = roomsInFloor.filter((r) => !r.online).length;
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-500">
+        <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#16834F]" />Simulação IoT · atualização pelos controles</span>
+        <span>Última atualização: {lastSync}</span>
+      </div>
 
+      <section aria-label="Indicadores de uso atual" className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-5 gap-4">
+        <Indicator icon={Activity} label="Ambientes ativos" value={`${active} / ${visibleRooms.length}`} detail="Online com luz ou ar ligado" count={active} total={visibleRooms.length} color="#086B43" />
+        <Indicator icon={Lightbulb} label="Iluminação em uso" value={`${percent(lights, onlineRooms.length)}%`} detail={`${lights} de ${onlineRooms.length} ambientes online com luz ligada`} count={lights} total={onlineRooms.length} color="#16834F" />
+        <Indicator icon={Snowflake} label="Climatização em uso" value={`${percent(ac, onlineRooms.length)}%`} detail={`${ac} de ${onlineRooms.length} ambientes online com ar ligado`} count={ac} total={onlineRooms.length} color="#0284C7" />
+        <Indicator icon={DoorOpen} label="Salas abertas" value={`${doors} / ${onlineRooms.length}`} detail={`${doors} abertas · ${closedDoors} fechadas nos ambientes online`} count={doors} total={onlineRooms.length} color="#D97706" />
+        <Indicator icon={Wifi} label="Ambientes online" value={`${percent(onlineRooms.length, visibleRooms.length)}%`} detail={`${onlineRooms.length} online · ${offlineRooms.length} offline`} count={onlineRooms.length} total={visibleRooms.length} color={offlineRooms.length ? '#D97706' : '#086B43'} />
+      </section>
+
+      <section className={panel} aria-labelledby="doors-title">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 id="doors-title" className="text-xl font-bold text-[#26352E]">Salas abertas e fechadas</h3>
+            <p className="text-sm text-gray-500 mt-1">Estado das portas nos {onlineRooms.length} ambientes online do filtro selecionado</p>
+          </div>
+          <span className="text-sm bg-[#E9F5EC] text-[#086B43] px-3 py-1 rounded-full font-semibold">Agora</span>
+        </div>
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+          <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 sm:p-5">
+            <dt className="flex items-center gap-2 text-base font-semibold text-amber-800"><DoorOpen className="w-5 h-5" aria-hidden="true" />Salas abertas</dt>
+            <dd className="text-3xl font-bold text-[#26352E] mt-2">{doors}<span className="text-base font-medium text-amber-800 ml-3">{percent(doors, onlineRooms.length)}%</span></dd>
+          </div>
+          <div className="rounded-xl bg-[#E9F5EC] border border-[#A6D9A1] p-4 sm:p-5">
+            <dt className="flex items-center gap-2 text-base font-semibold text-[#086B43]"><DoorClosed className="w-5 h-5" aria-hidden="true" />Salas fechadas</dt>
+            <dd className="text-3xl font-bold text-[#26352E] mt-2">{closedDoors}<span className="text-base font-medium text-[#086B43] ml-3">{percent(closedDoors, onlineRooms.length)}%</span></dd>
+          </div>
+        </dl>
+        {onlineRooms.length ? (
+          <div role="img" aria-label={`Portas dos ambientes online: ${doors} salas abertas (${percent(doors, onlineRooms.length)}%) e ${closedDoors} salas fechadas (${percent(closedDoors, onlineRooms.length)}%)`} className="flex h-8 rounded-full bg-gray-100 overflow-hidden mt-5">
+            <div className="bg-amber-500 h-full transition-all duration-300" style={{ width: `${doors / onlineRooms.length * 100}%` }} />
+            <div className="bg-[#16834F] h-full transition-all duration-300" style={{ width: `${closedDoors / onlineRooms.length * 100}%` }} />
+          </div>
+        ) : <p className="text-base text-gray-600 mt-5">Nenhum ambiente online para exibir o estado das portas.</p>}
+        <p className="text-sm text-gray-500 mt-4">Aberta ou fechada corresponde ao estado da porta, sem indicar ocupação da sala.{offlineRooms.length > 0 && ` ${offlineRooms.length} ambiente(s) offline não entram na contagem porque o estado atual não pode ser confirmado.`}</p>
+      </section>
+
+      <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
+        <section className={panel} aria-labelledby="equipment-title">
+          <div className="flex items-start justify-between gap-3">
+            <div><h3 id="equipment-title" className="text-xl font-bold text-[#26352E]">Uso dos equipamentos</h3><p className="text-sm text-gray-500 mt-1">Estado atual nos {onlineRooms.length} ambientes online</p></div>
+            <span className="text-sm bg-[#E9F5EC] text-[#086B43] px-2 py-1 rounded-full font-semibold whitespace-nowrap">Agora</span>
+          </div>
+          <div className="space-y-7 mt-8">
+            {equipment.map(({ label, icon: Icon, count, color }) => (
+              <div key={label}>
+                <div className="flex flex-wrap justify-between gap-2 text-sm mb-2.5">
+                  <span className="flex items-center gap-2 text-gray-600"><Icon className="w-4 h-4" style={{ color }} />{label}</span>
+                  <span className="text-xl font-bold text-[#26352E]">{count} <span className="font-normal text-gray-500">/ {onlineRooms.length} · {percent(count, onlineRooms.length)}%</span></span>
+                </div>
+                <div role="img" aria-label={`${label}: ${count} de ${onlineRooms.length} ambientes online`} className="h-4 rounded-full bg-gray-100 overflow-hidden">
+                  <div className="h-full rounded-full transition-all duration-300" style={{ width: `${percent(count, onlineRooms.length)}%`, backgroundColor: color }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="text-sm text-gray-500 border-t border-gray-100 pt-4 mt-7">Ambientes offline são excluídos deste gráfico. Uso indica estado dos dispositivos, sem medição de ocupação ou energia.</p>
+        </section>
+
+        <section className={panel} aria-labelledby="activity-title">
+          <h3 id="activity-title" className="text-xl font-bold text-[#26352E]">Atividade da automação</h3>
+          <p className="text-sm text-gray-500 mt-1">Comandos nas últimas 7 datas com registros</p>
+          <div className="flex flex-wrap gap-4 mt-4 text-sm text-gray-600">
+            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#16834F]" />Sucesso</span>
+            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-500" />Falha</span>
+          </div>
+          {days.length ? (
+            <div className="overflow-x-auto mt-5" role="region" aria-label="Gráfico de comandos por dia" tabIndex={0}>
+            <div className="flex gap-2 sm:gap-4 items-end h-52 min-w-[400px] border-b border-gray-100">
+              {days.map((day) => (
+                <div key={day.date} className="flex-1 min-w-0 flex flex-col items-center justify-end h-full">
+                  <span className="text-base font-semibold text-[#26352E] mb-2">{day.success + day.failure}</span>
+                  <div role="img" aria-label={`${day.date}: ${day.success} comandos com sucesso e ${day.failure} com falha`} className="w-full max-w-12 flex flex-col justify-end rounded-t-md overflow-hidden" style={{ height: `${(day.success + day.failure) / maxActions * 140}px` }} title={`${day.date}: ${day.success} sucesso, ${day.failure} falha`}>
+                    <div className="bg-amber-500" style={{ height: `${percent(day.failure, day.success + day.failure)}%` }} />
+                    <div className="bg-[#16834F]" style={{ height: `${percent(day.success, day.success + day.failure)}%` }} />
+                  </div>
+                  <span className="text-sm text-gray-500 py-2 whitespace-nowrap">{day.date.slice(0, 5)}</span>
+                </div>
+              ))}
+            </div>
+            </div>
+          ) : <div className="h-52 mt-5 flex items-center justify-center text-base text-gray-500">Nenhum comando registrado neste andar.</div>}
+          <p className="text-sm text-gray-500 mt-4">{visibleLogs.length} comandos no histórico · {visibleLogs.length ? `${percent(success, visibleLogs.length)}% de sucesso` : 'Sem dados de sucesso'}</p>
+        </section>
+      </div>
+
+      <section className={panel} aria-labelledby="floor-title">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div><h3 id="floor-title" className="text-xl font-bold text-[#26352E]">Utilização por andar</h3><p className="text-sm text-gray-500 mt-1">Ambientes online com iluminação ou climatização ligada</p></div>
+          <button onClick={() => setCurrentScreen('floors')} className="text-sm font-semibold text-[#086B43] inline-flex items-center gap-1">Abrir controles<ArrowUpRight className="w-4 h-4" /></button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3">
+          {FLOORS.filter((name) => floor === 'all' || floor === name).map((name) => {
+            const floorRooms = rooms.filter((room) => room.floor === name);
+            const inUse = floorRooms.filter((room) => room.online && (room.light || room.acOn)).length;
+            const offline = floorRooms.filter((room) => !room.online).length;
             return (
-              <button
-                key={floorName}
-                onClick={() => openFloorEnvironments(floorName)}
-                className="group bg-white hover:bg-[#F5F7F6]/70 rounded-2xl p-5 border border-gray-200/90 hover:border-[#086B43] shadow-sm hover:shadow-md transition-all text-center relative flex flex-col items-center"
-              >
-                <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-[#086B43] group-hover:translate-x-0.5 transition-all absolute right-4 top-1/2 -translate-y-1/2" />
-
-                <div className="w-12 h-12 rounded-xl bg-[#E9F5EC] group-hover:bg-[#086B43] text-[#086B43] group-hover:text-white flex items-center justify-center transition-colors mb-3">
-                  <Layers className="w-6 h-6" />
-                </div>
-
-                <h3 className="text-base font-bold text-[#26352E] group-hover:text-[#086B43] transition-colors">
-                  {floorName}
-                </h3>
-                <p className="text-xs text-gray-500 mt-1">
-                  Salas e Laboratórios
-                </p>
-
-                <div className="mt-3 pt-2.5 border-t border-gray-100 w-full flex items-center justify-center gap-2 text-[11px] font-medium text-gray-600">
-                  <span>{roomsInFloor.length} ambientes</span>
-                  <span>•</span>
-                  {offlineInFloor > 0 ? (
-                    <span className="text-red-600 font-semibold">
-                      {offlineInFloor} offline
-                    </span>
-                  ) : (
-                    <span className="text-[#086B43] font-semibold">
-                      {activeCount} ativos
-                    </span>
-                  )}
-                </div>
+              <button key={name} onClick={() => openFloorEnvironments(name)} className="text-left rounded-xl border border-gray-200 p-4 hover:border-[#16834F] hover:bg-[#E9F5EC]/40 transition-colors group">
+                <div className="flex items-center justify-between"><span className="inline-flex items-center gap-2 text-base font-semibold text-[#26352E]"><Layers className="w-4 h-4 text-[#16834F]" />{name}</span><ArrowUpRight className="w-4 h-4 text-gray-500 group-hover:text-[#086B43]" /></div>
+                <p className="text-2xl font-bold text-[#26352E] mt-4">{percent(inUse, floorRooms.length)}<span className="text-base">%</span></p>
+                <div className="bg-gray-100 h-2 rounded-full overflow-hidden my-2" aria-hidden="true"><div className="bg-[#16834F] h-full rounded-full" style={{ width: `${percent(inUse, floorRooms.length)}%` }} /></div>
+                <p className="text-sm text-gray-500">{inUse} de {floorRooms.length} ativos{offline > 0 && <span className="text-red-600"> · {offline} offline</span>}</p>
               </button>
             );
           })}
         </div>
       </section>
 
-      {/* Seção: Resumo geral + Status do sistema */}
-      <section>
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 className="text-lg sm:text-xl font-bold text-[#26352E]">
-            Resumo geral
-          </h2>
-          <button
-            onClick={() => setCurrentScreen('history')}
-            className="text-xs font-semibold text-[#086B43] hover:text-[#16834F] flex items-center gap-1"
-          >
-            <History className="w-3.5 h-3.5" />
-            Ver histórico completo de ações
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
-          {/* Card 1: Iluminação */}
-          <div className="bg-white rounded-2xl p-5 border border-gray-200/90 shadow-sm flex flex-col justify-between">
-            <div className="flex flex-col items-center text-center">
-              <div className="w-12 h-12 rounded-xl bg-[#E9F5EC] text-[#086B43] flex items-center justify-center mb-3">
-                <Lightbulb className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-[#26352E]">Iluminação</h3>
-            </div>
-
-            <div className="mt-4 space-y-2.5 border-t border-gray-100 pt-3.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-[#26352E] font-medium">
-                  <span className="w-3.5 h-3.5 rounded-full bg-[#E9F5EC] border border-[#086B43] flex items-center justify-center">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#086B43]" />
-                  </span>
-                  {metrics.lightsOn} ligadas
-                </span>
-                <span className="text-[11px] font-semibold text-[#086B43] bg-[#E9F5EC] px-2 py-0.5 rounded-full">
-                  {metrics.total ? Math.round((metrics.lightsOn / metrics.total) * 100) : 0}%
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-gray-500 font-medium">
-                  <span className="w-3.5 h-3.5 rounded-full bg-gray-100 border border-gray-400 flex items-center justify-center">
-                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
-                  </span>
-                  {metrics.lightsOff} desligadas
-                </span>
-                <span className="text-[11px] text-gray-400">
-                  {metrics.total ? Math.round((metrics.lightsOff / metrics.total) * 100) : 0}%
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Portas */}
-          <div className="bg-white rounded-2xl p-5 border border-gray-200/90 shadow-sm flex flex-col justify-between">
-            <div className="flex flex-col items-center text-center">
-              <div className="w-12 h-12 rounded-xl bg-[#E9F5EC] text-[#086B43] flex items-center justify-center mb-3">
-                <DoorClosed className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-[#26352E]">Portas</h3>
-            </div>
-
-            <div className="mt-4 space-y-2.5 border-t border-gray-100 pt-3.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-[#26352E] font-medium">
-                  <span className="w-3.5 h-3.5 rounded-full bg-[#E9F5EC] border border-[#086B43] flex items-center justify-center">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#086B43]" />
-                  </span>
-                  {metrics.doorsClosed} fechadas
-                </span>
-                <span className="text-[11px] font-semibold text-[#086B43] bg-[#E9F5EC] px-2 py-0.5 rounded-full">
-                  Seguras
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-gray-500 font-medium">
-                  <span className="w-3.5 h-3.5 rounded-full bg-amber-50 border border-amber-500 flex items-center justify-center">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                  </span>
-                  {metrics.doorsOpen} abertas
-                </span>
-                <span className="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full font-medium">
-                  Em uso
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: Ar-condicionado */}
-          <div className="bg-white rounded-2xl p-5 border border-gray-200/90 shadow-sm flex flex-col justify-between">
-            <div className="flex flex-col items-center text-center">
-              <div className="w-12 h-12 rounded-xl bg-[#E9F5EC] text-[#086B43] flex items-center justify-center mb-3">
-                <Snowflake className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-[#26352E]">
-                Ar-condicionado
-              </h3>
-            </div>
-
-            <div className="mt-4 space-y-2.5 border-t border-gray-100 pt-3.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-[#26352E] font-medium">
-                  <span className="w-3.5 h-3.5 rounded-full bg-[#E9F5EC] border border-[#086B43] flex items-center justify-center">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#086B43]" />
-                  </span>
-                  {metrics.acOn} ligados
-                </span>
-                <span className="text-[11px] font-semibold text-[#086B43] bg-[#E9F5EC] px-2 py-0.5 rounded-full">
-                  Climatizando
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-gray-500 font-medium">
-                  <span className="w-3.5 h-3.5 rounded-full bg-gray-100 border border-gray-400 flex items-center justify-center">
-                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
-                  </span>
-                  {metrics.acOff} desligados
-                </span>
-                <span className="text-[11px] text-gray-400">Standby</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 4: Status do sistema */}
-          <div className="bg-white rounded-2xl p-5 border border-gray-200/90 shadow-sm flex flex-col justify-between">
-            <div>
-              <h3 className="text-base font-bold text-[#26352E] mb-3">
-                Status do sistema
-              </h3>
-
-              {metrics.offlineCount === 0 ? (
-                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#E9F5EC]/70 border border-[#A6D9A1]">
-                  <span className="w-3 h-3 rounded-full bg-[#16834F] shrink-0 animate-pulse" />
-                  <span className="text-xs font-semibold text-[#086B43]">
-                    Todos os equipamentos online
-                  </span>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-red-50 border border-red-200">
-                    <span className="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0" />
-                    <span className="text-xs font-semibold text-red-700">
-                      {metrics.offlineCount} ambiente(s) offline
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 px-2 text-xs text-[#086B43] font-medium">
-                    <span className="w-2 h-2 rounded-full bg-[#16834F]" />
-                    {metrics.onlineCount} ambientes online
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-4 pt-3 border-t border-gray-100 space-y-2">
-              <p className="text-[11px] text-gray-500 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                <span>Última atualização: {lastSync}</span>
-              </p>
-              <button
-                onClick={() => {
-                  setLastSync(getCurrentTimestamp().replace(' - ', ' às '));
-                  showToast('Telemetria dos controladores sincronizada.', 'success');
-                }}
-                className="w-full py-1.5 px-3 rounded-lg bg-[#F5F7F6] hover:bg-[#E9F5EC] text-[#086B43] text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                Sincronizar agora
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Seção extra de valor agregado para TI: Acesso Rápido aos Ambientes Monitorados */}
-      <section className="bg-white rounded-2xl p-5 border border-gray-200/90 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h3 className="text-base font-bold text-[#26352E]">
-              Monitoramento Rápido — Ambientes em Destaque (Subsolo)
-            </h3>
-            <p className="text-xs text-gray-500">
-              Clique diretamente em qualquer sala ou laboratório para abrir a Tela 5 (Controle do Ambiente)
-            </p>
-          </div>
-          <button
-            onClick={() => setCurrentScreen('floors')}
-            className="px-3 py-1.5 rounded-xl bg-[#E9F5EC] hover:bg-[#086B43] text-[#086B43] hover:text-white text-xs font-semibold transition-colors"
-          >
-            Ver todos os {metrics.total} ambientes
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {rooms.slice(0, 4).map((room) => (
-            <button
-              key={room.id}
-              onClick={() => openRoomControl(room)}
-              className="p-3.5 rounded-xl border border-gray-200 hover:border-[#086B43] bg-[#F5F7F6]/40 hover:bg-white transition-all text-left flex flex-col justify-between group"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <RoomTypeIcon type={room.type} />
-                  <div className="truncate">
-                    <p className="text-xs font-bold text-[#26352E] group-hover:text-[#086B43] truncate">
-                      {room.name}
-                    </p>
-                    <p className="text-[11px] text-gray-500">{room.floor}</p>
-                  </div>
-                </div>
-                <StatusBadge
-                  status={room.online ? 'Online' : 'Offline'}
-                  size="xs"
-                />
-              </div>
-
-              <div className="mt-3 pt-2.5 border-t border-gray-200/70 flex items-center justify-between text-[11px] text-gray-600">
-                <span className="flex items-center gap-1">
-                  <Lightbulb
-                    className={`w-3.5 h-3.5 ${
-                      room.light ? 'text-[#086B43]' : 'text-gray-400'
-                    }`}
-                  />
-                  {room.light ? 'Ligada' : 'Desl.'}
-                </span>
-                <span className="flex items-center gap-1">
-                  <DoorClosed
-                    className={`w-3.5 h-3.5 ${
-                      !room.doorOpen ? 'text-[#086B43]' : 'text-amber-600'
-                    }`}
-                  />
-                  {room.doorOpen ? 'Aberta' : 'Fechada'}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Snowflake
-                    className={`w-3.5 h-3.5 ${
-                      room.acOn ? 'text-[#086B43]' : 'text-gray-400'
-                    }`}
-                  />
-                  {room.acOn ? `${room.acTemp}°C` : 'Desl.'}
-                </span>
-              </div>
+      <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
+        <section className={panel}>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4"><h3 className="text-xl font-bold text-[#26352E]">Últimas ações</h3><button onClick={() => setCurrentScreen('history')} className="text-sm text-[#086B43] font-semibold flex items-center gap-1"><History className="w-3.5 h-3.5" />Ver histórico</button></div>
+          {visibleLogs.length ? <ul className="divide-y divide-gray-100">{visibleLogs.slice(0, 4).map((log) => (
+            <li key={log.id} className="py-3 flex items-start gap-3">
+              <span className={`p-2 rounded-lg ${log.status === 'Sucesso' ? 'bg-[#E9F5EC] text-[#16834F]' : 'bg-amber-50 text-amber-700'}`}><Activity className="w-4 h-4" /></span>
+              <div className="flex-1 min-w-0"><p className="text-sm font-semibold text-[#26352E]">{log.room} · {log.floor}</p><p className="text-sm text-gray-500 mt-1">{log.equipment} · {log.action}</p><p className="text-sm text-gray-500 mt-1">{log.timestamp} · {log.user}</p></div>
+              <span className={`text-sm font-semibold ${log.status === 'Sucesso' ? 'text-[#086B43]' : 'text-amber-700'}`}>{log.status}</span>
+            </li>
+          ))}</ul> : <p className="text-base text-gray-500 py-5">Nenhuma ação registrada neste andar.</p>}
+        </section>
+        <section className={panel}>
+          <h3 className="text-xl font-bold text-[#26352E] mb-4">Conectividade dos ambientes</h3>
+          {offlineRooms.length ? <div className="space-y-2">{offlineRooms.map((room) => (
+            <button key={room.id} onClick={() => openRoomControl(room)} className="w-full text-left flex items-center gap-3 border border-red-100 bg-red-50 rounded-xl p-3 text-red-700 hover:bg-red-100 transition-colors">
+              <WifiOff className="w-4 h-4 shrink-0" /><span className="flex-1 text-sm"><span className="font-semibold block">{room.name} · {room.floor}</span>Offline · abrir controle</span><ArrowUpRight className="w-4 h-4" />
             </button>
-          ))}
-        </div>
-      </section>
+          ))}</div> : <div className="rounded-xl bg-[#E9F5EC]/60 p-5 flex items-center gap-3"><CheckCircle2 className="w-6 h-6 text-[#16834F] shrink-0" /><div><p className="text-base font-semibold text-[#086B43]">{visibleRooms.length ? 'Todos os ambientes estão online' : 'Nenhum ambiente cadastrado'}</p><p className="text-sm text-gray-500 mt-1">{onlineRooms.length} ambientes conectados no filtro selecionado.</p></div></div>}
+          <p className="text-sm text-gray-500 mt-5 leading-relaxed">Os indicadores refletem a simulação atual. O histórico e os estados dos equipamentos são reiniciados ao recarregar a aplicação.</p>
+        </section>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Sliders, User, LogOut, History, X } from 'lucide-react';
+import { LayoutDashboard, Sliders, User, LogOut, History, X } from 'lucide-react';
 import { useAutomation } from '../../context/AutomationContext';
 import { UnicetBrandVertical } from '../ui/StatusBadge';
 
@@ -23,7 +23,7 @@ export default function Sidebar() {
   return (
     <>
       {/* MENU LATERAL PADRONIZADO (Fiel às Telas 2 a 6 da imagem de referência) */}
-      <aside className="hidden lg:flex w-60 bg-[#086B43] text-white flex-col justify-between shrink-0 select-none shadow-lg">
+      <aside className="hidden lg:flex sticky top-0 h-screen overflow-y-auto w-64 bg-[#086B43] text-white flex-col justify-between shrink-0 select-none shadow-lg">
         <div>
           {/* Topo do Menu Lateral com Logotipo Oficial UNI-CET Centro Universitário */}
           <div className="pt-6 pb-5 px-4 flex flex-col items-center border-b border-white/10">
@@ -34,19 +34,19 @@ export default function Sidebar() {
           <nav className="mt-5 px-3 space-y-1.5">
             <button
               onClick={() => setCurrentScreen('dashboard')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold transition-all ${
                 activeNavGroup === 'inicio'
                   ? 'bg-[#16834F] text-white shadow-sm'
                   : 'text-white/85 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <Home className="w-4 h-4 shrink-0" />
-              <span>Início</span>
+              <LayoutDashboard className="w-4 h-4 shrink-0" />
+              <span>Dashboard</span>
             </button>
 
             <button
               onClick={() => setCurrentScreen('floors')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold transition-all ${
                 currentScreen === 'floors' || currentScreen === 'room-control'
                   ? 'bg-[#16834F] text-white shadow-sm'
                   : 'text-white/85 hover:bg-white/10 hover:text-white'
@@ -58,7 +58,7 @@ export default function Sidebar() {
 
             <button
               onClick={() => setCurrentScreen('profile')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold transition-all ${
                 activeNavGroup === 'perfil'
                   ? 'bg-[#16834F] text-white shadow-sm'
                   : 'text-white/85 hover:bg-white/10 hover:text-white'
@@ -70,12 +70,12 @@ export default function Sidebar() {
 
             {/* Sub-navegação contextual para Histórico (Tela 6) */}
             <div className="pt-3 mt-3 border-t border-white/10">
-              <p className="px-4 text-[10px] font-bold uppercase tracking-wider text-[#A6D9A1]/80 mb-1.5">
+              <p className="px-4 text-sm font-bold uppercase tracking-wider text-[#A6D9A1]/80 mb-1.5">
                 Auditoria & Logs
               </p>
               <button
                 onClick={() => setCurrentScreen('history')}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                   currentScreen === 'history'
                     ? 'bg-[#16834F] text-white shadow-sm'
                     : 'text-white/80 hover:bg-white/10 hover:text-white'
@@ -92,7 +92,7 @@ export default function Sidebar() {
         <div className="p-4 border-t border-white/10">
           <button
             onClick={requestLogout}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-white transition-colors"
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold text-white/90 hover:bg-white/10 hover:text-white transition-colors"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             <span>Sair</span>
@@ -128,14 +128,14 @@ export default function Sidebar() {
                     setCurrentScreen('dashboard');
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold ${
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold ${
                     currentScreen === 'dashboard'
                       ? 'bg-[#16834F] text-white'
                       : 'text-white/85'
                   }`}
                 >
-                  <Home className="w-4 h-4" />
-                  <span>Início</span>
+                  <LayoutDashboard className="w-4 h-4" />
+                  <span>Dashboard</span>
                 </button>
 
                 <button
@@ -143,7 +143,7 @@ export default function Sidebar() {
                     setCurrentScreen('floors');
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold ${
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold ${
                     currentScreen === 'floors' || currentScreen === 'room-control'
                       ? 'bg-[#16834F] text-white'
                       : 'text-white/85'
@@ -158,7 +158,7 @@ export default function Sidebar() {
                     setCurrentScreen('profile');
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold ${
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold ${
                     currentScreen === 'profile'
                       ? 'bg-[#16834F] text-white'
                       : 'text-white/85'
@@ -173,7 +173,7 @@ export default function Sidebar() {
                     setCurrentScreen('history');
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold ${
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold ${
                     currentScreen === 'history'
                       ? 'bg-[#16834F] text-white'
                       : 'text-white/85'
@@ -188,7 +188,7 @@ export default function Sidebar() {
             <div className="p-4 border-t border-white/10">
               <button
                 onClick={requestLogout}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-white/90 hover:bg-white/10"
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold text-white/90 hover:bg-white/10"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Sair</span>

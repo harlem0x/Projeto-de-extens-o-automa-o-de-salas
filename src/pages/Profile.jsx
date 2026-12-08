@@ -176,11 +176,11 @@ export default function Profile() {
   };
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-5xl mx-auto space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-[#26352E]">Meu perfil</h2>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#26352E]">Meu perfil</h2>
+          <p className="text-base text-gray-500 mt-0.5">
             Informações da sua conta e gestão de acessos da Equipe de TI
           </p>
         </div>
@@ -188,7 +188,7 @@ export default function Profile() {
         <button
           type="button"
           onClick={openMemberModal}
-          className="px-4 py-2.5 rounded-xl bg-[#086B43] hover:bg-[#16834F] text-white text-xs font-semibold shadow-sm hover:shadow transition-all flex items-center gap-2"
+          className="px-4 py-2.5 rounded-xl bg-[#086B43] hover:bg-[#16834F] text-white text-sm font-semibold shadow-sm hover:shadow transition-all flex items-center gap-2"
         >
           <UserPlus className="w-4 h-4" />
           Cadastrar Novo Membro da Equipe de TI
@@ -227,7 +227,7 @@ export default function Profile() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2 rounded-xl border border-gray-200 bg-[#F5F7F6] hover:bg-[#E9F5EC] hover:border-[#086B43] text-xs font-semibold text-[#26352E] transition-colors flex items-center gap-2"
+                className="px-4 py-2 rounded-xl border border-gray-200 bg-[#F5F7F6] hover:bg-[#E9F5EC] hover:border-[#086B43] text-sm font-semibold text-[#26352E] transition-colors flex items-center gap-2"
               >
                 <Camera className="w-4 h-4 text-[#086B43]" />
                 Alterar foto
@@ -237,14 +237,14 @@ export default function Profile() {
                 <button
                   type="button"
                   onClick={handleRemovePhoto}
-                  className="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-xs font-semibold text-red-700 transition-colors flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-sm font-semibold text-red-700 transition-colors flex items-center gap-1.5"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   Remover foto
                 </button>
               )}
             </div>
-            <span className="text-xs text-gray-400">
+            <span className="text-sm text-gray-500">
               Credencial verificada — Equipe de TI UNI-CET (PNG, JPG ou WEBP até 2 MB)
             </span>
           </div>
@@ -255,7 +255,7 @@ export default function Profile() {
           {profileError && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-red-700 text-xs font-medium"
+              className="p-3 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-red-700 text-sm font-medium"
             >
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{profileError}</span>
@@ -265,7 +265,7 @@ export default function Profile() {
           <div>
             <label
               htmlFor="profile-name"
-              className="block text-xs font-semibold text-gray-600 mb-1.5"
+              className="block text-sm font-semibold text-gray-600 mb-1.5"
             >
               Nome
             </label>
@@ -277,14 +277,14 @@ export default function Profile() {
                 setProfileForm((prev) => ({ ...prev, name: e.target.value }));
                 if (profileError) setProfileError('');
               }}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-[#F5F7F6]/70 text-sm font-medium text-[#26352E] focus:outline-none focus:ring-2 focus:ring-[#086B43] focus:bg-white"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-[#F5F7F6]/70 text-base font-medium text-[#26352E] focus:outline-none focus:ring-2 focus:ring-[#086B43] focus:bg-white"
             />
           </div>
 
           <div>
             <label
               htmlFor="profile-email"
-              className="block text-xs font-semibold text-gray-600 mb-1.5"
+              className="block text-sm font-semibold text-gray-600 mb-1.5"
             >
               Email
             </label>
@@ -296,14 +296,14 @@ export default function Profile() {
                 setProfileForm((prev) => ({ ...prev, email: e.target.value }));
                 if (profileError) setProfileError('');
               }}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-[#F5F7F6]/70 text-sm font-medium text-[#26352E] focus:outline-none focus:ring-2 focus:ring-[#086B43] focus:bg-white"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-[#F5F7F6]/70 text-base font-medium text-[#26352E] focus:outline-none focus:ring-2 focus:ring-[#086B43] focus:bg-white"
             />
           </div>
 
           <div>
             <label
               htmlFor="profile-role"
-              className="block text-xs font-semibold text-gray-600 mb-1.5"
+              className="block text-sm font-semibold text-gray-600 mb-1.5"
             >
               Cargo
             </label>
@@ -315,14 +315,14 @@ export default function Profile() {
                 setProfileForm((prev) => ({ ...prev, role: e.target.value }));
                 if (profileError) setProfileError('');
               }}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-[#F5F7F6]/70 text-sm font-medium text-[#26352E] focus:outline-none focus:ring-2 focus:ring-[#086B43] focus:bg-white"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-[#F5F7F6]/70 text-base font-medium text-[#26352E] focus:outline-none focus:ring-2 focus:ring-[#086B43] focus:bg-white"
             />
           </div>
 
           <div className="pt-1 flex justify-end">
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-[#086B43] hover:bg-[#16834F] text-white text-xs font-semibold shadow-sm transition-colors flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-[#086B43] hover:bg-[#16834F] text-white text-sm font-semibold shadow-sm transition-colors flex items-center gap-2"
             >
               <Save className="w-4 h-4" />
               Salvar alterações
@@ -335,25 +335,25 @@ export default function Profile() {
           <button
             type="button"
             onClick={() => setPasswordModalOpen(true)}
-            className="w-full px-4 py-3.5 rounded-xl border border-gray-200 hover:border-[#086B43] bg-white hover:bg-[#F5F7F6]/60 flex items-center justify-between text-sm font-semibold text-[#26352E] transition-all group"
+            className="w-full px-4 py-3.5 rounded-xl border border-gray-200 hover:border-[#086B43] bg-white hover:bg-[#F5F7F6]/60 flex items-center justify-between text-base font-semibold text-[#26352E] transition-all group"
           >
             <span className="flex items-center gap-3">
               <Lock className="w-4 h-4 text-[#086B43]" />
               Alterar senha
             </span>
-            <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-[#086B43] group-hover:translate-x-0.5 transition-all" />
+            <ChevronRight className="w-4 h-4 text-gray-500 group-hover:text-[#086B43] group-hover:translate-x-0.5 transition-all" />
           </button>
 
           <button
             type="button"
             onClick={requestLogout}
-            className="w-full px-4 py-3.5 rounded-xl border border-gray-200 hover:border-red-300 bg-white hover:bg-red-50/40 flex items-center justify-between text-sm font-semibold text-[#26352E] hover:text-red-700 transition-all group"
+            className="w-full px-4 py-3.5 rounded-xl border border-gray-200 hover:border-red-300 bg-white hover:bg-red-50/40 flex items-center justify-between text-base font-semibold text-[#26352E] hover:text-red-700 transition-all group"
           >
             <span className="flex items-center gap-3">
               <LogOut className="w-4 h-4 text-[#086B43] group-hover:text-red-600" />
               Sair do sistema
             </span>
-            <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all" />
+            <ChevronRight className="w-4 h-4 text-gray-500 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all" />
           </button>
         </div>
       </div>
@@ -366,16 +366,16 @@ export default function Profile() {
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#26352E]">
+              <h3 className="text-xl font-bold text-[#26352E]">
                 Membros Autorizados da Equipe de TI
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-sm text-gray-500">
                 Somente os e-mails listados abaixo têm permissão de login no AUTOCET
               </p>
             </div>
           </div>
 
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#E9F5EC] text-[#086B43] text-xs font-bold">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#E9F5EC] text-[#086B43] text-sm font-bold">
             {registeredUsers.length}{' '}
             {registeredUsers.length === 1 ? 'autorizado' : 'autorizados'}
           </span>
@@ -391,7 +391,7 @@ export default function Profile() {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0 border-2 border-[#E9F5EC]"
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold overflow-hidden shrink-0 border-2 border-[#E9F5EC]"
                     style={{ backgroundColor: member.avatarColor || '#086B43' }}
                   >
                     {member.avatarUrl ? (
@@ -407,16 +407,16 @@ export default function Profile() {
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-bold text-[#26352E] truncate">
+                      <p className="text-base font-bold text-[#26352E] truncate">
                         {member.name}
                       </p>
                       {isCurrent && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#E9F5EC] text-[#086B43] text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-[#E9F5EC] text-[#086B43] text-sm font-bold">
                           Sessão atual
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500 truncate">
+                    <p className="text-sm text-gray-500 truncate">
                       {member.email} • {member.role}
                     </p>
                   </div>
@@ -426,7 +426,7 @@ export default function Profile() {
                   <button
                     type="button"
                     onClick={() => requestRevokeMember(member)}
-                    className="px-3 py-1.5 rounded-xl border border-gray-200 hover:border-red-300 bg-white hover:bg-red-50 text-xs font-semibold text-gray-600 hover:text-red-700 transition-colors flex items-center gap-1.5 shrink-0"
+                    className="px-3 py-1.5 rounded-xl border border-gray-200 hover:border-red-300 bg-white hover:bg-red-50 text-sm font-semibold text-gray-600 hover:text-red-700 transition-colors flex items-center gap-1.5 shrink-0"
                     title={`Revogar acesso de ${member.name}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -442,17 +442,17 @@ export default function Profile() {
       {/* MODAL DE CADASTRO DE NOVO MEMBRO DA EQUIPE DE TI (BUG-03) */}
       {memberModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100">
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-gray-100">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-[#E9F5EC] text-[#086B43] flex items-center justify-center shrink-0">
                   <UserPlus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#26352E]">
+                  <h3 className="text-xl font-bold text-[#26352E]">
                     Cadastrar Novo Membro da Equipe de TI
                   </h3>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-sm text-gray-500">
                     O novo técnico poderá autenticar imediatamente na tela de Login.
                   </p>
                 </div>
@@ -460,7 +460,7 @@ export default function Profile() {
               <button
                 type="button"
                 onClick={() => setMemberModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 p-1"
+                className="text-gray-500 hover:text-gray-600 p-1"
                 aria-label="Fechar modal"
               >
                 <X className="w-5 h-5" />
@@ -470,7 +470,7 @@ export default function Profile() {
             {memberError && (
               <div
                 role="alert"
-                className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-red-700 text-xs font-medium"
+                className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-red-700 text-sm font-medium"
               >
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{memberError}</span>
@@ -480,7 +480,7 @@ export default function Profile() {
             <form
               onSubmit={handleCreateMember}
               noValidate
-              className="space-y-3.5 text-xs"
+              className="space-y-3.5 text-sm"
             >
               <div>
                 <label
@@ -576,7 +576,7 @@ export default function Profile() {
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={toggleMemberPwdVisibility}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#086B43] p-1"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#086B43] p-1"
                     title={showMemberPassword ? 'Ocultar senha' : 'Visualizar senha'}
                   >
                     {showMemberPassword ? (
@@ -588,7 +588,7 @@ export default function Profile() {
                 </div>
               </div>
 
-              <div className="pt-3 flex justify-end gap-2">
+              <div className="pt-3 flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setMemberModalOpen(false)}

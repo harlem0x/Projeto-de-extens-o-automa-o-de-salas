@@ -128,19 +128,19 @@ const STATUS_STYLES = {
 
 const SIZE_STYLES = {
   xs: {
-    container: 'gap-1 px-2 py-0.5 text-[10px]',
+    container: 'gap-1.5 px-2.5 py-1 text-sm',
     dot: 'w-1.5 h-1.5'
   },
   sm: {
-    container: 'gap-1.5 px-2.5 py-0.5 text-[11px]',
+    container: 'gap-1.5 px-3 py-1 text-sm',
     dot: 'w-1.5 h-1.5'
   },
   md: {
-    container: 'gap-1.5 px-2.5 py-1 text-xs',
+    container: 'gap-1.5 px-2.5 py-1 text-sm',
     dot: 'w-2 h-2'
   },
   lg: {
-    container: 'gap-1.5 px-3.5 py-1 text-xs',
+    container: 'gap-2 px-4 py-1.5 text-base',
     dot: 'w-2 h-2'
   }
 };

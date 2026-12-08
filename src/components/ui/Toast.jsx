@@ -9,11 +9,13 @@ export default function Toast() {
 
   return (
     <div
-      className={`fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-xl border flex items-center gap-3 text-xs font-semibold transition-all ${
+      role="status"
+      aria-live="polite"
+      className={`fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 sm:max-w-md px-4 py-3 rounded-xl shadow-xl border flex items-center gap-3 text-sm font-semibold transition-all ${
         toast.type === 'error'
           ? 'bg-red-700 text-white border-red-500'
           : toast.type === 'warning'
-          ? 'bg-amber-600 text-white border-amber-400'
+          ? 'bg-amber-50 text-amber-900 border-amber-300'
           : 'bg-[#26352E] text-white border-white/10'
       }`}
     >

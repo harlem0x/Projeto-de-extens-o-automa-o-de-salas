@@ -15,13 +15,13 @@ export default function LightCard({ room }) {
               ? 'bg-red-50 text-red-500'
               : room.light
               ? 'bg-[#E9F5EC] text-[#086B43]'
-              : 'bg-gray-100 text-gray-400'
+              : 'bg-gray-100 text-gray-500'
           }`}
         >
           <Lightbulb className="w-9 h-9" />
         </div>
 
-        <h3 className="text-lg font-bold text-[#26352E]">Iluminação</h3>
+        <h3 className="text-xl font-bold text-[#26352E]">Iluminação</h3>
 
         {/* Badge de Status Atual */}
         <div className="mt-3">
@@ -43,7 +43,7 @@ export default function LightCard({ room }) {
               action: 'Desligar'
             })
           }
-          className={`py-2.5 px-4 rounded-xl text-xs font-bold transition-all ${
+          className={`py-2.5 px-4 rounded-xl text-sm font-bold transition-all ${
             room.light
               ? 'bg-[#086B43] hover:bg-[#16834F] text-white shadow-sm'
               : 'bg-[#F5F7F6] text-gray-500 border border-gray-200'
@@ -61,7 +61,7 @@ export default function LightCard({ room }) {
               action: 'Ligar'
             })
           }
-          className={`py-2.5 px-4 rounded-xl text-xs font-bold transition-all ${
+          className={`py-2.5 px-4 rounded-xl text-sm font-bold transition-all ${
             !room.light
               ? 'bg-[#086B43] hover:bg-[#16834F] text-white shadow-sm'
               : 'bg-[#F5F7F6] hover:bg-[#E9F5EC] text-[#26352E] border border-gray-200'

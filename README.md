@@ -152,6 +152,13 @@ A interface preserva a identidade institucional do **UNI-CET Centro Universitár
 | `--color-status-warning` | Amarelo Âmbar | `#D97706` | Porta aberta em uso ou alerta operacional preventivo |
 | `--color-status-danger` | Vermelho Semântico | `#DC2626` | Controlador *Offline*, falha de comunicação IoT e confirmação de saída/revogação |
 
+### Legibilidade e interação
+
+* Textos e formulários em 18 px; informações de apoio e estados em pelo menos 16 px. Títulos de seção em 22 px e títulos de página entre 28 e 34 px. A escala tipográfica é definida no Tailwind para manter consistência entre as telas.
+* Botões e campos com altura mínima de 48 px, switches ampliados, contraste reforçado e foco visível para navegação por teclado.
+* Tabela de controles exibida integralmente no fluxo da página, com linhas alternadas e cabeçalho das colunas fixo abaixo do cabeçalho da aplicação durante a rolagem da página. As colunas se ajustam à largura disponível, sem área de rolagem interna.
+* Layout mais espaçoso, cartões reorganizados conforme a largura disponível, modais com rolagem e respeito à preferência de movimento reduzido.
+
 ### 5.2. Iconografia e Elementos Gráficos
 
 * **Biblioteca de Ícones:** `lucide-react`.
@@ -173,16 +180,25 @@ A interface preserva a identidade institucional do **UNI-CET Centro Universitár
 * **Recursos:** Botão de mostrar/ocultar senha (`Eye` / `EyeOff`) preservando a posição do cursor e modal **"Esqueci a senha?"** para redefinição direta de senha de usuários cadastrados na TI.
 
 ### 6.2. Tela 2 — Dashboard (`src/pages/Dashboard.jsx`)
-* **Shell Administrativo:** Menu lateral verde escuro (`#086B43`) com logotipo oficial UNI-CET, links para **Início**, **Controles**, **Meu perfil**, **Histórico de Ações** e **Sair**; cabeçalho branco com sino de notificações e menu dropdown do usuário autenticado.
-* **Seleção de Andares:** Quatro cards interativos (**Subsolo**, **1º Andar**, **2º Andar** e **3º Andar**) com contagem de ambientes e status.
-* **Resumo Geral e Monitoramento Rápido:** Contadores reativos de Iluminação, Portas, Ar-condicionado e Status do Sistema (com botão de sincronização imediata), além de atalho direto para ambientes do Subsolo.
+* **Página inicial após o login:** visão geral do uso do campus, acessível pelo item **Dashboard** do menu lateral, com filtro por andar aplicado aos indicadores, gráficos, ações e conectividade.
+* **Indicadores reativos:** ambientes ativos (online com luz ou ar ligado), percentual de iluminação e climatização em uso nos ambientes online, salas abertas e fechadas nos ambientes online e percentual de ambientes conectados.
+* **Portas:** indicador de salas abertas e gráfico de distribuição entre salas abertas e fechadas, com contagens e percentuais; ambientes offline são excluídos.
+* **Gráficos:** barras de uso atual de iluminação, ar-condicionado e portas; comandos por dia nas últimas sete datas com registros, separados entre sucesso e falha.
+* **Utilização por andar:** percentual de ambientes ativos, contagem de ambientes offline e acesso aos controles de cada pavimento.
+* **Monitoramento:** últimas ações, taxa de sucesso do histórico e lista de ambientes offline com acesso direto ao controle.
+* **Origem dos dados:** simulação IoT e histórico compartilhados pela aplicação. Ambientes offline são excluídos do gráfico de equipamentos; os indicadores não representam ocupação física nem consumo de energia. Estados dos equipamentos e histórico reiniciam ao recarregar a página.
 
 ### 6.3. Tela 3 — Meu Perfil (`src/pages/Profile.jsx`)
 * **Foto e Dados do Perfil:** Upload real de foto de perfil (`PNG`, `JPG`, `JPEG` ou `WEBP` até 2 MB via `FileReader`, sincronizada no perfil e no `Header`), botão **Remover foto**, campos editáveis de **Nome**, **Email** e **Cargo** com **Salvar alterações**, modal de **Alterar senha** (validando a senha atual) e botão **Sair do sistema**.
 * **Gestão da Equipe de TI:** Botão **Cadastrar Novo Membro da Equipe de TI** (modal com validação de formato de e-mail, duplicidade e senha mínima de 6 caracteres) e seção **Membros Autorizados da Equipe de TI** com listagem completa e revogação protegida por confirmação.
 
-### 6.4. Tela 4 — Seleção de Andares e Ambientes (`src/pages/FloorsAndRooms.jsx`)
-* Seletor horizontal dos 4 pavimentos, barra de pesquisa por sala/laboratório, filtro por status (**Todos**, **Online**, **Offline**) e grid de ambientes com resumo de estado de luz, porta e ar-condicionado.
+### 6.4. Tela 4 — Controles em Tabela (`src/pages/FloorsAndRooms.jsx`)
+* **Filtros no topo:** todos os andares ou um pavimento específico, busca por nome e status online/offline.
+* **Tabela:** uma linha por ambiente e cinco colunas: Sala, Porta, Iluminação, Ar condicionado e Geral. O nome da sala abre os controles detalhados.
+* **Switches:** controlam diretamente cada dispositivo. Porta ativada significa aberta; desativada significa fechada. Geral ativa ou desativa os três dispositivos juntos; amarelo indica estado parcial.
+* **Alternância em lote:** duplo clique no título de uma coluna desativa todos os dispositivos disponíveis quando todos estão ativos; caso contrário, ativa todos. A ação considera apenas as salas que atendem aos filtros atuais, e salas offline não impedem a alternância das demais. No teclado, use Enter ou Espaço com o título focado. Geral alterna os três dispositivos das salas filtradas pela mesma regra.
+* **Sincronização e auditoria:** alterações refletem no dashboard e geram um registro por dispositivo alterado. Dispositivos que já estão no estado solicitado não são alternados. Salas offline permanecem inalteradas e geram registros de falha nas operações em lote.
+* **Rolagem:** todas as linhas acompanham a página; o cabeçalho das cinco colunas permanece fixo durante a leitura. Em telas estreitas, as colunas ajustam a largura e os textos quebram linha.
 
 ### 6.5. Tela 5 — Controle do Ambiente (`src/pages/RoomControl.jsx`)
 * Cabeçalho com botão **Voltar**, badge **Online/Offline** e botão **Simular Offline / Restaurar Conexão Online** para testar cenários de falha de rede.

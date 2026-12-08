@@ -1,3 +1,100 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: light;
+    --app-header-height: 6rem;
+  }
+
+  body {
+    @apply m-0 bg-[#F5F7F6] text-base text-[#26352E] antialiased;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    line-height: 1.25;
+  }
+
+  p {
+    overflow-wrap: break-word;
+  }
+
+  button, input:not([type="checkbox"]):not([type="file"]), select {
+    min-height: 3rem;
+  }
+
+  button {
+    min-width: 2.75rem;
+    touch-action: manipulation;
+  }
+
+  input:not([type="checkbox"]), select, textarea {
+    font-size: 1.125rem;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: #6B7280;
+    opacity: 1;
+  }
+
+  :focus-visible {
+    outline: 3px solid #086B43;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #A6D9A1;
+    color: #06452D;
+  }
+}
+
+@layer components {
+  .controls-table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .controls-table th,
+  .controls-table td {
+    overflow-wrap: anywhere;
+  }
+
+  .controls-table thead th {
+    @apply sticky z-20 bg-[#F5F7F6] border-b border-gray-200;
+    top: var(--app-header-height);
+    box-shadow: 0 2px 3px rgb(38 53 46 / 8%);
+  }
+
+  .controls-table th:first-child {
+    @apply border-r border-gray-200;
+    width: 28%;
+  }
+
+  .controls-table tbody tr:nth-child(even) {
+    background: #F8FAF9;
+  }
+
+  .controls-table tbody tr:nth-child(even) th:first-child {
+    background: #F8FAF9;
+  }
+
+  .controls-table tbody tr:hover,
+  .controls-table tbody tr:hover th:first-child {
+    background: #E9F5EC;
+  }
+
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -29,7 +29,7 @@ export default function RoomControl() {
       <div>
         <button
           onClick={() => setCurrentScreen('floors')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-[#086B43] mb-2 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-[#086B43] mb-2 transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           Voltar
@@ -38,7 +38,7 @@ export default function RoomControl() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#26352E]">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#26352E]">
                 {room.name} — {room.floor}
               </h2>
               <StatusBadge
@@ -47,7 +47,7 @@ export default function RoomControl() {
                 className={room.online ? 'px-3' : 'px-3 bg-red-100'}
               />
             </div>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <p className="text-base text-gray-500 mt-0.5">
               Controle dos equipamentos deste ambiente
             </p>
           </div>
@@ -59,7 +59,7 @@ export default function RoomControl() {
               onClick={() =>
                 executeRoomCommand(room.id, 'toggleOnline', !room.online)
               }
-              className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-1.5 rounded-xl border text-sm font-semibold flex items-center gap-1.5 transition-all ${
                 room.online
                   ? 'border-gray-200 bg-white text-gray-600 hover:border-red-300 hover:text-red-700'
                   : 'border-[#086B43] bg-[#E9F5EC] text-[#086B43]'
@@ -87,7 +87,7 @@ export default function RoomControl() {
         <div className="p-4 rounded-2xl bg-red-50 border border-red-200 flex flex-wrap items-center justify-between gap-3 text-red-800">
           <div className="flex items-center gap-3">
             <AlertTriangle className="w-5 h-5 text-red-600 shrink-0" />
-            <div className="text-xs">
+            <div className="text-sm">
               <p className="font-bold">
                 Controlador IoT Indisponível (Equipamento Offline)
               </p>
@@ -98,7 +98,7 @@ export default function RoomControl() {
           </div>
           <button
             onClick={() => executeRoomCommand(room.id, 'toggleOnline', true)}
-            className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold"
+            className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold"
           >
             Reconectar Controlador
           </button>
@@ -114,7 +114,7 @@ export default function RoomControl() {
 
       {/* Indicador de operação em andamento */}
       {loadingAction && (
-        <div className="flex items-center justify-center gap-2 text-xs font-semibold text-[#086B43] bg-[#E9F5EC] py-2 px-4 rounded-xl">
+        <div className="flex items-center justify-center gap-2 text-sm font-semibold text-[#086B43] bg-[#E9F5EC] py-2 px-4 rounded-xl">
           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
           Operação em andamento: enviando comando ao controlador do ambiente...
         </div>
@@ -122,7 +122,7 @@ export default function RoomControl() {
 
       {/* Seção Inferior: Status atual (Resumo visual dos estados dos equipamentos daquele ambiente) */}
       <div className="pt-2">
-        <h3 className="text-base font-bold text-[#26352E] mb-3.5">
+        <h3 className="text-xl font-bold text-[#26352E] mb-3.5">
           Status atual
         </h3>
 
@@ -133,7 +133,7 @@ export default function RoomControl() {
               <Lightbulb className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#26352E]">Iluminação</p>
+              <p className="text-sm font-bold text-[#26352E]">Iluminação</p>
               <StatusBadge
                 status={!room.online ? 'Offline' : room.light ? 'Ligada' : 'Desligada'}
                 size="sm"
@@ -148,7 +148,7 @@ export default function RoomControl() {
               <DoorClosed className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#26352E]">Porta</p>
+              <p className="text-sm font-bold text-[#26352E]">Porta</p>
               <StatusBadge
                 status={!room.online ? 'Offline' : room.doorOpen ? 'Aberta' : 'Fechada'}
                 size="sm"
@@ -163,7 +163,7 @@ export default function RoomControl() {
               <Snowflake className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#26352E]">
+              <p className="text-sm font-bold text-[#26352E]">
                 Ar-condicionado
               </p>
               <StatusBadge

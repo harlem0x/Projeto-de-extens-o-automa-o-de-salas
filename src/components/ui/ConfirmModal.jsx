@@ -54,23 +54,23 @@ export default function ConfirmModal() {
       {/* MODAL DE CONFIRMAÇÃO (Logout, Revogação de Membro ou Abertura Remota de Porta) */}
       {confirmModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100">
-            <h3 className="text-lg font-bold text-[#26352E]">
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-gray-100">
+            <h3 className="text-xl font-bold text-[#26352E]">
               {confirmModal.title}
             </h3>
-            <p className="text-xs text-gray-600 mt-2 leading-relaxed">
+            <p className="text-sm text-gray-600 mt-2 leading-relaxed">
               {confirmModal.description}
             </p>
-            <div className="mt-6 flex items-center justify-end gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">
               <button
                 onClick={() => setConfirmModal(null)}
-                className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                className="px-4 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50"
               >
                 Cancelar
               </button>
               <button
                 onClick={confirmModal.onConfirm}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm ${
+                className={`px-4 py-2 rounded-xl text-sm font-semibold text-white shadow-sm ${
                   confirmModal.danger
                     ? 'bg-red-600 hover:bg-red-700'
                     : 'bg-[#086B43] hover:bg-[#16834F]'
@@ -86,15 +86,15 @@ export default function ConfirmModal() {
       {/* MODAL DE ALTERAÇÃO DE SENHA (Tela 3 - Meu Perfil) */}
       {passwordModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100">
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-gray-100">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-[#26352E]">
+              <h3 className="text-xl font-bold text-[#26352E]">
                 Alterar senha de acesso
               </h3>
               <button
                 type="button"
                 onClick={closePasswordModal}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-500 hover:text-gray-600"
                 aria-label="Fechar modal"
               >
                 <X className="w-5 h-5" />
@@ -104,7 +104,7 @@ export default function ConfirmModal() {
             {pwdError && (
               <div
                 role="alert"
-                className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-red-700 text-xs font-medium"
+                className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-red-700 text-sm font-medium"
               >
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{pwdError}</span>
@@ -128,7 +128,7 @@ export default function ConfirmModal() {
                 closePasswordModal();
                 showToast('Senha institucional atualizada com sucesso!', 'success');
               }}
-              className="space-y-3.5 text-xs"
+              className="space-y-3.5 text-sm"
             >
               <div>
                 <label className="block font-semibold text-[#26352E] mb-1">
@@ -150,7 +150,7 @@ export default function ConfirmModal() {
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => toggleVisibility(setShowCurrent, currentPwdRef)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#086B43] p-1"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#086B43] p-1"
                   >
                     {showCurrent ? (
                       <EyeOff className="w-4 h-4" />
@@ -181,7 +181,7 @@ export default function ConfirmModal() {
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => toggleVisibility(setShowNext, nextPwdRef)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#086B43] p-1"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#086B43] p-1"
                   >
                     {showNext ? (
                       <EyeOff className="w-4 h-4" />
@@ -212,7 +212,7 @@ export default function ConfirmModal() {
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => toggleVisibility(setShowConfirm, confirmPwdRef)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#086B43] p-1"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#086B43] p-1"
                   >
                     {showConfirm ? (
                       <EyeOff className="w-4 h-4" />
@@ -223,7 +223,7 @@ export default function ConfirmModal() {
                 </div>
               </div>
 
-              <div className="pt-3 flex justify-end gap-2">
+              <div className="pt-3 flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={closePasswordModal}
@@ -249,27 +249,27 @@ export default function ConfirmModal() {
           <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-gray-100 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div>
-                <h3 className="text-lg font-bold text-[#086B43]">
+                <h3 className="text-xl font-bold text-[#086B43]">
                   Arquitetura AUTOCET & Diretrizes UI/UX
                 </h3>
-                <p className="text-xs text-gray-500">
+                <p className="text-sm text-gray-500">
                   Documentação técnica para integração com controladores IoT e API REST/MQTT
                 </p>
               </div>
               <button
                 onClick={() => setArchitectureModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-500 hover:text-gray-600"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="mt-4 space-y-4 text-xs text-[#26352E]">
+            <div className="mt-4 space-y-4 text-sm text-[#26352E]">
               <div className="p-3.5 rounded-xl bg-[#F5F7F6] border border-gray-200">
                 <p className="font-bold text-[#086B43] mb-1.5">
                   1. Estrutura Modular para Produção (React + Tailwind + Lucide)
                 </p>
-                <pre className="text-[11px] text-gray-700 font-mono overflow-x-auto leading-relaxed">
+                <pre className="text-sm text-gray-700 font-mono overflow-x-auto leading-relaxed">
 {`src/
  ├── assets/          # Logotipos institucionais UNI-CET e foto do campus
  ├── components/      # ui/, layout/ e devices/ (LightCard, DoorCard, AcCard)
@@ -303,7 +303,7 @@ export default function ConfirmModal() {
             <div className="mt-5 flex justify-end">
               <button
                 onClick={() => setArchitectureModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-[#086B43] text-white text-xs font-semibold"
+                className="px-4 py-2 rounded-xl bg-[#086B43] text-white text-sm font-semibold"
               >
                 Fechar documentação
               </button>

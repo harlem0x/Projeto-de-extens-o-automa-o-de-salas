@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useAutomation } from '../context/AutomationContext';
 import unicetLogo from '../assets/unicet_color.png';
-import { BottomWaveDecoration } from '../components/layout/BottomWave';
+import Footer from '../components/layout/Footer';
 
 export default function Login() {
   const {
@@ -157,10 +157,10 @@ export default function Login() {
           <div className="lg:col-span-6 flex justify-center">
             <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-gray-100 p-7 sm:p-10">
               <div className="text-center mb-7">
-                <h2 className="text-2xl font-bold text-[#26352E]">
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#26352E]">
                   Acesse o sistema
                 </h2>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-base text-gray-500 mt-1">
                   Faça login para continuar
                 </p>
               </div>
@@ -168,7 +168,7 @@ export default function Login() {
               {loginError && (
                 <div
                   role="alert"
-                  className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2.5 text-red-700 text-xs font-medium"
+                  className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2.5 text-red-700 text-sm font-medium"
                 >
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{loginError}</span>
@@ -179,7 +179,7 @@ export default function Login() {
                 <div>
                   <label
                     htmlFor="login-email"
-                    className="block text-xs font-semibold text-[#26352E] mb-1.5"
+                    className="block text-sm font-semibold text-[#26352E] mb-1.5"
                   >
                     E-mail institucional
                   </label>
@@ -195,7 +195,7 @@ export default function Login() {
                         if (loginError) setLoginError('');
                       }}
                       placeholder="seu.email@unicet.edu.br"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-[#F5F7F6]/60 text-sm text-[#26352E] focus:outline-none focus:ring-2 focus:ring-[#086B43] focus:bg-white transition-all"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-[#F5F7F6]/60 text-base text-[#26352E] focus:outline-none focus:ring-2 focus:ring-[#086B43] focus:bg-white transition-all"
                     />
                   </div>
                 </div>
@@ -204,14 +204,14 @@ export default function Login() {
                   <div className="flex items-center justify-between mb-1.5">
                     <label
                       htmlFor="login-password"
-                      className="block text-xs font-semibold text-[#26352E]"
+                      className="block text-sm font-semibold text-[#26352E]"
                     >
                       Senha
                     </label>
                     <button
                       type="button"
                       onClick={openForgotModal}
-                      className="text-xs font-semibold text-[#086B43] hover:text-[#16834F] hover:underline transition-colors"
+                      className="text-sm font-semibold text-[#086B43] hover:text-[#16834F] hover:underline transition-colors"
                     >
                       Esqueci a senha?
                     </button>
@@ -229,7 +229,7 @@ export default function Login() {
                         if (loginError) setLoginError('');
                       }}
                       placeholder="Senha"
-                      className="w-full pl-10 pr-11 py-3 rounded-xl border border-gray-200 bg-[#F5F7F6]/60 text-sm text-[#26352E] focus:outline-none focus:ring-2 focus:ring-[#086B43] focus:bg-white transition-all"
+                      className="w-full pl-10 pr-11 py-3 rounded-xl border border-gray-200 bg-[#F5F7F6]/60 text-base text-[#26352E] focus:outline-none focus:ring-2 focus:ring-[#086B43] focus:bg-white transition-all"
                     />
                     <button
                       type="button"
@@ -237,7 +237,7 @@ export default function Login() {
                       onClick={() =>
                         togglePasswordVisibility(setShowPassword, loginPasswordRef)
                       }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#086B43] p-1"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#086B43] p-1"
                       title={showPassword ? 'Ocultar senha' : 'Visualizar senha'}
                       aria-label={showPassword ? 'Ocultar senha' : 'Visualizar senha'}
                     >
@@ -253,7 +253,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={isAuthenticating}
-                  className="w-full mt-2 py-3.5 px-6 rounded-xl bg-[#086B43] hover:bg-[#16834F] active:scale-[0.99] text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="w-full mt-2 py-3.5 px-6 rounded-xl bg-[#086B43] hover:bg-[#16834F] active:scale-[0.99] text-white font-semibold text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   {isAuthenticating ? (
                     <>
@@ -270,7 +270,7 @@ export default function Login() {
               </form>
 
               <div className="mt-6 pt-5 border-t border-gray-100 text-center">
-                <p className="text-xs text-gray-500 font-medium flex items-center justify-center gap-1.5">
+                <p className="text-sm text-gray-500 font-medium flex items-center justify-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-[#086B43]" />
                   Acesso exclusivo para a equipe de TI.
                 </p>
@@ -280,22 +280,22 @@ export default function Login() {
         </div>
       </div>
 
-      <BottomWaveDecoration />
+      <Footer />
 
       {/* MODAL DE RECUPERAÇÃO DE SENHA — TI (BUG-02) */}
       {forgotModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100">
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-gray-100">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-[#E9F5EC] text-[#086B43] flex items-center justify-center shrink-0">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#26352E]">
+                  <h3 className="text-xl font-bold text-[#26352E]">
                     Recuperação de Senha — TI
                   </h3>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-sm text-gray-500">
                     Informe seu e-mail cadastrado pela TI para definir uma nova senha.
                   </p>
                 </div>
@@ -303,7 +303,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setForgotModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 p-1"
+                className="text-gray-500 hover:text-gray-600 p-1"
                 aria-label="Fechar modal"
               >
                 <X className="w-5 h-5" />
@@ -313,14 +313,14 @@ export default function Login() {
             {resetError && (
               <div
                 role="alert"
-                className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-red-700 text-xs font-medium"
+                className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-red-700 text-sm font-medium"
               >
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{resetError}</span>
               </div>
             )}
 
-            <form onSubmit={handleForgotSubmit} noValidate className="space-y-3.5 text-xs">
+            <form onSubmit={handleForgotSubmit} noValidate className="space-y-3.5 text-sm">
               <div>
                 <label
                   htmlFor="reset-email"
@@ -371,7 +371,7 @@ export default function Login() {
                     onClick={() =>
                       togglePasswordVisibility(setShowResetNewPwd, resetNewPwdRef)
                     }
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#086B43] p-1"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#086B43] p-1"
                     title={showResetNewPwd ? 'Ocultar senha' : 'Visualizar senha'}
                   >
                     {showResetNewPwd ? (
@@ -413,7 +413,7 @@ export default function Login() {
                         resetConfirmPwdRef
                       )
                     }
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#086B43] p-1"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#086B43] p-1"
                     title={showResetConfirmPwd ? 'Ocultar senha' : 'Visualizar senha'}
                   >
                     {showResetConfirmPwd ? (
@@ -425,7 +425,7 @@ export default function Login() {
                 </div>
               </div>
 
-              <div className="pt-3 flex justify-end gap-2">
+              <div className="pt-3 flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setForgotModalOpen(false)}

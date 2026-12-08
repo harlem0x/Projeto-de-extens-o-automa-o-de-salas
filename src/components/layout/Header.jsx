@@ -58,8 +58,8 @@ export default function Header() {
   }, [notificationsOpen, userDropdownOpen]);
 
   return (
-    <header className="bg-white border-b border-gray-200/80 px-5 sm:px-8 py-4 flex items-center justify-between gap-4 sticky top-0 z-30">
-      <div className="flex items-center gap-3">
+    <header className="h-[var(--app-header-height)] shrink-0 bg-white border-b border-gray-200/80 px-4 sm:px-8 py-4 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           onClick={() => setMobileMenuOpen(true)}
           className="lg:hidden p-2 rounded-xl border border-gray-200 text-[#26352E] hover:bg-gray-50"
@@ -72,14 +72,14 @@ export default function Header() {
           <h1 className="text-lg sm:text-xl font-extrabold text-[#086B43] tracking-tight leading-none">
             AUTOCET
           </h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="hidden sm:block text-sm text-gray-500 mt-1">
             Sistema de Automação UNI-CET
           </p>
         </div>
       </div>
 
       {/* Direita do Header: Notificações + Usuário Autenticado */}
-      <div ref={actionsContainerRef} className="flex items-center gap-3 relative">
+      <div ref={actionsContainerRef} className="flex items-center gap-1 sm:gap-3 relative shrink-0">
         {/* Botão de Notificações */}
         <div className="relative">
           <button
@@ -100,20 +100,20 @@ export default function Header() {
           </button>
 
           {notificationsOpen && (
-            <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-xl border border-gray-200 p-4 z-40">
+            <div className="fixed inset-x-4 top-24 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 mt-2 sm:w-96 bg-white rounded-2xl shadow-xl border border-gray-200 p-4 z-40">
               <div className="flex items-center justify-between pb-2.5 border-b border-gray-100">
-                <span className="text-xs font-bold text-[#26352E]">
+                <span className="text-sm font-bold text-[#26352E]">
                   Notificações de Automação
                 </span>
                 <button
                   onClick={() => setNotificationsOpen(false)}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-gray-500 hover:text-gray-600"
                   aria-label="Fechar notificações"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="mt-3 space-y-2.5 max-h-60 overflow-y-auto text-xs">
+              <div className="mt-3 space-y-2.5 max-h-60 overflow-y-auto text-sm">
                 {metrics.offlineCount > 0 ? (
                   rooms
                     .filter((r) => !r.online)
@@ -127,7 +127,7 @@ export default function Header() {
                         className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 cursor-pointer hover:bg-red-100/70"
                       >
                         <p className="font-bold">Alerta: {r.name} Offline</p>
-                        <p className="text-[11px] text-red-700 mt-0.5">
+                        <p className="text-sm text-red-700 mt-0.5">
                           {r.floor} — Clique para inspecionar controlador.
                         </p>
                       </div>
@@ -145,7 +145,7 @@ export default function Header() {
                   <p className="font-semibold text-[#26352E]">
                     Última ação registrada
                   </p>
-                  <p className="text-[11px] mt-0.5">
+                  <p className="text-sm mt-0.5">
                     {logs[0]?.room}: {logs[0]?.equipment} ({logs[0]?.action})
                   </p>
                 </div>
@@ -161,10 +161,10 @@ export default function Header() {
               setUserDropdownOpen((prev) => !prev);
               setNotificationsOpen(false);
             }}
-            className="flex items-center gap-2.5 py-1.5 px-2.5 rounded-xl hover:bg-[#F5F7F6] transition-colors"
+            className="flex items-center gap-1.5 sm:gap-2.5 py-1.5 px-1.5 sm:px-2.5 rounded-xl hover:bg-[#F5F7F6] transition-colors"
           >
             <div
-              className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0 border border-[#086B43]/15"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold overflow-hidden shrink-0 border border-[#086B43]/15"
               style={{ backgroundColor: userProfile.avatarColor }}
             >
               {userProfile.avatarUrl ? (
@@ -177,14 +177,14 @@ export default function Header() {
                 <User className="w-4 h-4 text-white" />
               )}
             </div>
-            <span className="text-xs sm:text-sm font-semibold text-[#26352E] max-w-[140px] sm:max-w-[200px] truncate">
+            <span className="text-sm sm:text-base font-semibold text-[#26352E] hidden sm:inline max-w-[200px] truncate">
               {userProfile.name}
             </span>
-            <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
+            <ChevronDown className="w-4 h-4 text-gray-500 shrink-0" />
           </button>
 
           {userDropdownOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-200 py-2 z-40 text-xs">
+            <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-200 py-2 z-40 text-sm">
               <div className="px-4 py-2 border-b border-gray-100">
                 <p className="font-bold text-[#26352E] truncate">
                   {userProfile.name}
