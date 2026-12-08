@@ -8,6 +8,8 @@ import { buildRoomCommandBatch } from '../services/roomCommands';
 import { createRoom, loadRoomRegistry, saveRoomRegistry } from '../services/roomRegistry';
 
 import { AutomationContext } from './automationState';
+import { RESERVATIONS_STORAGE_KEY, readReservations, saveReservations, createReservation, cancelReservation, canControlReservation } from '../services/reservations';
+import { validateUserDetails, updateManagedUser, changeUserActivation, checkUserCredentials } from '../services/userRegistry';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,7 +34,8 @@ const DEFAULT_REGISTERED_USERS = [
     password: 'unicet2026',
     avatarColor: '#086B43',
     avatarInitials: 'TI',
-    avatarUrl: ''
+    avatarUrl: '',
+    active: true
   },
   {
     id: 'ti-user-2',
@@ -42,7 +45,8 @@ const DEFAULT_REGISTERED_USERS = [
     password: 'unicet2026',
     avatarColor: '#16834F',
     avatarInitials: 'CM',
-    avatarUrl: ''
+    avatarUrl: '',
+    active: true
   },
   {
     id: 'ti-user-3',
@@ -52,7 +56,8 @@ const DEFAULT_REGISTERED_USERS = [
     password: 'unicet2026',
     avatarColor: '#0F5132',
     avatarInitials: 'AB',
-    avatarUrl: ''
+    avatarUrl: '',
+    active: true
   }
 ];
 
@@ -70,7 +75,8 @@ const loadInitialUsers = () => {
           password: u.password || 'unicet2026',
           avatarColor: u.avatarColor || AVATAR_PALETTE[idx % AVATAR_PALETTE.length],
           avatarInitials: u.avatarInitials || getInitialsFromName(u.name),
-          avatarUrl: u.avatarUrl || ''
+          avatarUrl: u.avatarUrl || '',
+          active: u.active !== false
         }));
       }
     }
@@ -100,8 +106,13 @@ const toPublicProfile = (user) => ({
   avatarUrl: user.avatarUrl || ''
 });
 
+const loadReservationStore = () => {
+  try { return { items: readReservations(window.localStorage), error: '' }; }
+  catch { return { items: [], error: 'Não foi possível ler as reservas deste navegador. Verifique o armazenamento antes de reservar.' }; }
+};
+
 export function AutomationProvider({ children }) {
-  // Navegação principal: 'login' | 'dashboard' | 'floors' | 'room-control' | 'history' | 'profile' | 'rooms'
+  // Navegação principal: 'login' | 'dashboard' | 'floors' | 'room-control' | 'history' | 'profile' | 'rooms' | 'users' | 'reservations'
   const [currentScreen, setCurrentScreen] = useState('login');
   const [selectedFloor, setSelectedFloor] = useState('Subsolo');
   const [selectedRoomId, setSelectedRoomId] = useState('sub-lab-01');
@@ -128,6 +139,7 @@ export function AutomationProvider({ children }) {
   // Estado dos Ambientes (IoT Simulation State)
   const [rooms, setRooms] = useState(() => loadRoomRegistry({ getItem: (key) => window.localStorage.getItem(key) }));
   const activeRooms = useMemo(() => rooms.filter((room) => room.active !== false), [rooms]);
+  const [reservationStore, setReservationStore] = useState(loadReservationStore);
   const [logs, setLogs] = useState(INITIAL_LOGS);
   const [lastSync, setLastSync] = useState('10/12/2026 às 14:35');
   const [loadingAction, setLoadingAction] = useState(null); // ex: 'light', 'door', 'ac', 'temp'
@@ -151,6 +163,14 @@ export function AutomationProvider({ children }) {
     const timer = setTimeout(() => setToast(null), 3800);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    const syncReservations = (event) => {
+      if (event.key === RESERVATIONS_STORAGE_KEY || event.key === null) setReservationStore(loadReservationStore());
+    };
+    window.addEventListener('storage', syncReservations);
+    return () => window.removeEventListener('storage', syncReservations);
+  }, []);
 
   // Persiste lista de usuários autorizados no localStorage
   useEffect(() => {
@@ -176,44 +196,9 @@ export function AutomationProvider({ children }) {
 
   // Autenticação estrita na Equipe de TI (BUG-01)
   const authenticateUser = (rawEmail, rawPassword) => {
-    const email = String(rawEmail || '').trim().toLowerCase();
-    const password = String(rawPassword || '');
-
-    if (!email || !password.trim()) {
-      return {
-        ok: false,
-        error: 'Por favor, preencha o e-mail institucional e a senha.'
-      };
-    }
-
-    if (!EMAIL_REGEX.test(email)) {
-      return {
-        ok: false,
-        error: 'Informe um endereço de e-mail válido (ex.: nome@unicet.edu.br).'
-      };
-    }
-
-    const foundUser = registeredUsers.find(
-      (u) => u.email.trim().toLowerCase() === email
-    );
-
-    if (!foundUser) {
-      return {
-        ok: false,
-        error:
-          'Acesso negado: este e-mail não está cadastrado na Equipe de TI da UNI-CET.'
-      };
-    }
-
-    if (foundUser.password !== password) {
-      return {
-        ok: false,
-        error:
-          'Senha incorreta. Tente novamente ou clique em "Esqueci a senha?" para redefini-la.'
-      };
-    }
-
-    const profile = toPublicProfile(foundUser);
+    const result = checkUserCredentials(registeredUsers, rawEmail, rawPassword);
+    if (!result.ok) return result;
+    const profile = toPublicProfile(result.user);
     setUserProfile(profile);
     return { ok: true, user: profile };
   };
@@ -249,6 +234,8 @@ export function AutomationProvider({ children }) {
           'E-mail não encontrado: este endereço não está cadastrado na Equipe de TI da UNI-CET.'
       };
     }
+
+    if (foundUser.active === false) return { ok: false, error: 'Esta conta está desativada. Solicite a reativação à equipe de TI.' };
 
     if (nextPwd.trim().length < 6) {
       return {
@@ -317,75 +304,47 @@ export function AutomationProvider({ children }) {
     return { ok: true };
   };
 
-  // Cadastro de novo membro autorizado pela TI (BUG-03)
-  const registerTiMember = ({ name, email, role, password }) => {
-    const cleanName = String(name || '').trim();
-    const cleanEmail = String(email || '').trim().toLowerCase();
-    const cleanRole = String(role || '').trim();
-    const cleanPassword = String(password || '');
-
-    if (!cleanName || !cleanEmail || !cleanRole || !cleanPassword.trim()) {
-      return {
-        ok: false,
-        error: 'Todos os campos são obrigatórios para cadastrar o membro de TI.'
-      };
+  const persistManagedUsers = (users) => {
+    try {
+      window.localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+      setRegisteredUsers(users);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Não foi possível salvar os usuários neste navegador. Verifique o armazenamento e tente novamente.' };
     }
-
-    if (!EMAIL_REGEX.test(cleanEmail)) {
-      return {
-        ok: false,
-        error: 'Informe um endereço de e-mail válido para o novo membro.'
-      };
-    }
-
-    const duplicate = registeredUsers.some(
-      (u) => u.email.trim().toLowerCase() === cleanEmail
-    );
-    if (duplicate) {
-      return {
-        ok: false,
-        error: 'Já existe um membro da Equipe de TI cadastrado com este e-mail.'
-      };
-    }
-
-    if (cleanPassword.trim().length < 6) {
-      return {
-        ok: false,
-        error: 'A senha inicial deve conter no mínimo 6 caracteres.'
-      };
-    }
-
-    const newMember = {
-      id: `ti-user-${Date.now()}`,
-      name: cleanName,
-      email: cleanEmail,
-      role: cleanRole,
-      password: cleanPassword,
-      avatarColor: AVATAR_PALETTE[registeredUsers.length % AVATAR_PALETTE.length],
-      avatarInitials: getInitialsFromName(cleanName),
-      avatarUrl: ''
-    };
-
-    setRegisteredUsers((prev) => [...prev, newMember]);
-    return { ok: true, user: newMember };
   };
 
-  // Revogar acesso de membro da Equipe de TI (BUG-03)
-  const revokeTiMember = (memberId) => {
-    if (memberId === userProfile.id) {
-      return {
-        ok: false,
-        error: 'Não é possível revogar o acesso do usuário atualmente autenticado.'
-      };
-    }
+  const registerTiMember = (input) => {
+    const result = validateUserDetails(registeredUsers, input);
+    if (!result.ok) return result;
+    const password = String(input.password || '');
+    if (password.trim().length < 6) return { ok: false, error: 'A senha inicial deve conter no mínimo 6 caracteres.' };
+    const user = {
+      ...result.details,
+      id: `ti-user-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
+      password, active: input.active !== false,
+      avatarColor: AVATAR_PALETTE[registeredUsers.length % AVATAR_PALETTE.length],
+      avatarInitials: getInitialsFromName(result.details.name), avatarUrl: ''
+    };
+    const saved = persistManagedUsers([...registeredUsers, user]);
+    return saved.ok ? { ok: true, user } : saved;
+  };
 
-    const target = registeredUsers.find((u) => u.id === memberId);
-    if (!target) {
-      return { ok: false, error: 'Membro não encontrado.' };
-    }
+  const editManagedUser = (userId, input) => {
+    const result = updateManagedUser(registeredUsers, userId, input);
+    if (!result.ok) return result;
+    const user = { ...result.user, avatarInitials: getInitialsFromName(result.user.name) };
+    const saved = persistManagedUsers(result.users.map((item) => item.id === userId ? user : item));
+    if (!saved.ok) return saved;
+    if (userId === userProfile.id) setUserProfile(toPublicProfile(user));
+    return { ok: true, user };
+  };
 
-    setRegisteredUsers((prev) => prev.filter((u) => u.id !== memberId));
-    return { ok: true, removedUser: target };
+  const setUserActive = (userId, active) => {
+    const result = changeUserActivation(registeredUsers, userId, active, userProfile.id);
+    if (!result.ok) return result;
+    const saved = persistManagedUsers(result.users);
+    return saved.ok ? { ok: true, user: result.user } : saved;
   };
 
   // Atualiza dados cadastrais do perfil ativo e persiste em registeredUsers (BUG-04)
@@ -629,6 +588,57 @@ export function AutomationProvider({ children }) {
     return { ok: true };
   };
 
+  const refreshReservations = () => setReservationStore(loadReservationStore());
+
+  const reserveRoom = (input) => {
+    try {
+      const latest = readReservations(window.localStorage);
+      const user = registeredUsers.find((item) => item.id === userProfile.id);
+      const id = `reservation-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
+      const result = createReservation(latest, rooms, user, input, id);
+      if (!result.ok) { setReservationStore({ items: latest, error: '' }); return result; }
+      saveReservations(window.localStorage, result.reservations);
+      setReservationStore({ items: result.reservations, error: '' });
+      showToast('Reserva confirmada. Ela já aparece na sua tela inicial.', 'success');
+      return result;
+    } catch {
+      const error = 'Não foi possível consultar ou salvar as reservas. Verifique o armazenamento deste navegador e tente novamente.';
+      setReservationStore((prev) => ({ ...prev, error }));
+      return { ok: false, error };
+    }
+  };
+
+  const cancelMyReservation = (id) => {
+    try {
+      const latest = readReservations(window.localStorage);
+      const result = cancelReservation(latest, id, userProfile.id);
+      if (!result.ok) { setReservationStore({ items: latest, error: '' }); return result; }
+      saveReservations(window.localStorage, result.reservations);
+      setReservationStore({ items: result.reservations, error: '' });
+      showToast('Reserva cancelada. O intervalo está disponível novamente.', 'success');
+      return result;
+    } catch {
+      return { ok: false, error: 'Não foi possível salvar o cancelamento neste navegador.' };
+    }
+  };
+
+  const executeReservationCommand = (reservationId, command, enabled) => {
+    try {
+      const latest = readReservations(window.localStorage);
+      const reservation = latest.find((item) => item.id === reservationId);
+      const room = rooms.find((item) => item.id === reservation?.roomId);
+      const user = registeredUsers.find((item) => item.id === userProfile.id);
+      if (!user || user.active === false || !canControlReservation(reservation, userProfile.id, room)) {
+        setReservationStore({ items: latest, error: '' });
+        showToast('O controle só está disponível para o titular durante o horário de uma reserva válida, em uma sala ativa.', 'error');
+        return;
+      }
+      executeRoomCommands([room.id], command, enabled);
+    } catch {
+      showToast('Não foi possível validar sua reserva. Atualize a consulta e tente novamente.', 'error');
+    }
+  };
+
   // Solicitação de Logout com confirmação
   const requestLogout = () => {
     setMobileMenuOpen(false);
@@ -671,6 +681,12 @@ export function AutomationProvider({ children }) {
     selectedRoom,
     mobileMenuOpen,
     setMobileMenuOpen,
+    reservations: reservationStore.items,
+    reservationsError: reservationStore.error,
+    refreshReservations,
+    reserveRoom,
+    cancelMyReservation,
+    executeReservationCommand,
     rooms: activeRooms,
     allRooms: rooms,
     registerRoom,
@@ -700,7 +716,8 @@ export function AutomationProvider({ children }) {
     resetUserPassword,
     changeCurrentUserPassword,
     registerTiMember,
-    revokeTiMember,
+    editManagedUser,
+    setUserActive,
     updateCurrentUserProfile,
     updateCurrentUserPhoto,
     showToast,

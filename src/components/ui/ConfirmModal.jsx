@@ -51,7 +51,7 @@ export default function ConfirmModal() {
 
   return (
     <>
-      {/* MODAL DE CONFIRMAÇÃO (Logout, Revogação de Membro ou Abertura Remota de Porta) */}
+      {/* MODAL DE CONFIRMAÇÃO (Logout ou Abertura Remota de Porta) */}
       {confirmModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-gray-100">
@@ -291,7 +291,7 @@ export default function ConfirmModal() {
                     <strong>Sincronização em Tempo Real entre as 6 Telas:</strong> Qualquer ação executada na Tela 5 recalcula imediatamente os indicadores do Dashboard (Tela 2) e insere um registro auditável com o nome real do técnico na Tela 6 (Histórico).
                   </li>
                   <li>
-                    <strong>Confirmação de Segurança em Comandos Críticos:</strong> Destravar uma porta remotamente, revogar acesso de um membro ou encerrar a sessão solicita confirmação explícita.
+                    <strong>Confirmação de Segurança em Comandos Críticos:</strong> A abertura de porta pelo controle detalhado e o encerramento da sessão solicitam confirmação explícita.
                   </li>
                   <li>
                     <strong>Simulador de Falha/Offline:</strong> Na Tela 5 é possível simular a perda de conexão de um ambiente para validar os alertas vermelhos, bloqueio real de comandos e registro de <code>Falha</code> no Histórico.

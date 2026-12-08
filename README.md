@@ -18,7 +18,7 @@ Desenvolvido pelas turmas **2024.2 e 2025.1** do curso de **Sistemas para Intern
 
 ## Sobre o projeto
 
-O AUTOCET reúne um dashboard de uso, controles individuais e em lote, histórico de ações, cadastro de salas e gestão local da equipe de TI. A demonstração começa com **20 ambientes**, distribuídos entre **Subsolo, 1º Andar, 2º Andar e 3º Andar**.
+O AUTOCET reúne um dashboard de uso, controles individuais e em lote, histórico de ações, cadastro de salas, reservas de ambientes e gestão local de usuários da equipe de TI. A demonstração começa com **20 ambientes**, distribuídos entre **Subsolo, 1º Andar, 2º Andar e 3º Andar**.
 
 A aplicação funciona como uma **simulação de automação IoT no navegador**. Os comandos atualizam o estado compartilhado das telas e registram ações no histórico, sem conexão com equipamentos físicos ou servidor de autenticação.
 
@@ -114,6 +114,23 @@ O dashboard também apresenta:
 
 Os gráficos de equipamentos e portas excluem ambientes offline. Porta aberta ou fechada representa o estado do dispositivo; os indicadores não medem ocupação física, tempo de uso ou consumo de energia.
 
+### Solicitar sala e minhas reservas
+
+Tela acessível pelo menu **Solicitar sala**, com dois modos de consulta:
+
+- **Horários de uma sala:** selecione a sala e a data para visualizar intervalos livres e reservados. Escolha um intervalo disponível ou informe o início e término desejados no formulário de confirmação.
+- **Salas por data e horário:** informe uma data, início e término para encontrar salas ativas sem conflitos nesse período. Reserve diretamente uma das salas encontradas.
+
+A finalidade é opcional. A confirmação verifica novamente as reservas salvas antes de gravar, bloqueando sobreposições na mesma sala. Intervalos consecutivos são permitidos. Nesta interface, início e término são informados para o mesmo dia; horários seguem o fuso local do navegador.
+
+Na tela inicial, **Minhas reservas** exibe somente as reservas em andamento e futuras do usuário conectado. Cada reserva tem uma tabela com apenas sua sala e os mesmos switches de porta, iluminação, ar-condicionado e Geral da tela Controles. Os comandos são liberados durante o período reservado e validados novamente no momento do envio; reservas futuras, encerradas ou canceladas não concedem controle. Salas desativadas ou offline também não recebem comandos.
+
+A seção **Minhas solicitações**, na tela de solicitação, permite consultar as próprias reservas, inclusive encerradas e canceladas, e cancelar reservas atuais ou futuras. O cancelamento preserva o registro e libera o intervalo.
+
+**Permissões:** nesta etapa todos os usuários ativos podem solicitar salas. A definição de permissões por usuário fica para uma implementação posterior; os menus administrativos existentes continuam disponíveis. A validação dos controles por reserva se aplica à tabela de Minhas reservas.
+
+**Persistência:** as reservas são salvas no `localStorage`, compartilhadas entre as contas da mesma origem e sincronizadas entre abas desse navegador. Não há backend, sincronização entre computadores ou garantia transacional para gravações simultâneas em abas diferentes. Em caso de erro de leitura ou gravação, a interface informa a falha; dados inválidos não são apagados automaticamente. Os horários das reservas usam a data real do navegador, independentemente dos timestamps demonstrativos do histórico de dispositivos.
+
 ### Controles
 
 Tabela com uma linha por ambiente e cinco colunas: **Sala, Porta, Iluminação, Ar condicionado e Geral**.
@@ -156,13 +173,28 @@ Novas salas começam online na simulação, com porta fechada, iluminação e ar
 - Paginação, tabela em telas maiores e cartões em telas menores.
 - Registro de falhas em tentativas de comando para ambientes offline.
 
-### Meu perfil e equipe de TI
+### Meu perfil
 
 - Edição de nome, e-mail e cargo.
 - Upload de foto em PNG, JPG, JPEG ou WEBP, com limite de 2 MB, e opção de remoção.
 - Alteração de senha mediante conferência da senha atual.
-- Cadastro de membros com validação de e-mail, duplicidade e senha mínima de seis caracteres.
-- Revogação de acesso com confirmação, impedindo a revogação do usuário ativo.
+- Atalho para a tela de gerenciamento de usuários.
+
+### Gerenciar usuários
+
+Tela acessível pelo menu **Gerenciar usuários**, em computadores e celulares.
+
+- Cadastro de nome, e-mail, cargo e senha inicial de pelo menos seis caracteres, com opção de ativar o acesso imediatamente.
+- Edição de nome, e-mail e cargo, preservando senha, foto e situação de ativação.
+- Ativação e desativação por switch, mantendo o cadastro para futura reativação.
+- Busca por nome, e-mail ou cargo, filtro de situação e ordenação por nome, cargo ou contas ativas/desativadas primeiro.
+- Bloqueio de login e de recuperação de senha para contas desativadas. A reativação libera novamente o acesso com a senha anterior.
+- Proteção contra desativação da própria conta durante a sessão.
+- Atualização do perfil e do cabeçalho ao editar os dados do usuário atual.
+- Persistência local e validação de e-mails duplicados, inclusive de usuários desativados. Contas anteriores sem situação definida permanecem ativas.
+- Orientações nos ícones de ajuda, sem mensagens permanentes ocupando a tela.
+
+Os dados continuam no armazenamento deste navegador. Não há sincronização com servidor ou outros navegadores.
 
 ### Rodapé
 
@@ -222,8 +254,9 @@ A escala tipográfica é configurada em [tailwind.config.js](tailwind.config.js)
 
 | Informação | Armazenamento | Ao recarregar a página |
 | --- | --- | --- |
-| Usuários cadastrados, senhas, dados do perfil e fotos | `localStorage` do navegador | Permanecem disponíveis nesse navegador e nessa origem. |
+| Usuários cadastrados, situação ativa/desativada, senhas, dados do perfil e fotos | `localStorage` do navegador | Permanecem disponíveis nesse navegador e nessa origem. |
 | ID do usuário ativo | `localStorage` do navegador | Permanece salvo; a navegação inicia novamente no login. |
+| Reservas confirmadas e canceladas | `localStorage` do navegador | Permanecem disponíveis e continuam bloqueando os intervalos confirmados. |
 | Cadastro das salas (nome, andar e tipo) e situação ativa/desativada | `localStorage` do navegador | Permanecem disponíveis nesse navegador e nessa origem. |
 | Estados dos equipamentos, conexão dos ambientes e histórico de ações | Estado React em memória | Retornam aos dados iniciais da demonstração; salas novas começam com equipamentos desligados e porta fechada. |
 | Filtros e navegação | Estado React em memória | Retornam aos valores iniciais. |
@@ -245,9 +278,9 @@ Execute na raiz do projeto:
 | `npm run build` | Gera a aplicação de produção em `dist/`. |
 | `npm run preview` | Serve o build de produção para conferência local; execute o build antes. |
 | `npm run lint` | Executa a análise estática com Oxlint. |
-| `npm test` | Executa os testes dos comandos em lote e do cadastro de salas com o test runner do Node.js. |
+| `npm test` | Executa os testes dos comandos em lote, do cadastro de salas, da gestão de usuários e das reservas com o test runner do Node.js. |
 
-Os testes cobrem validação e persistência do cadastro, bloqueio de salas desativadas, alterações restritas às salas selecionadas, ativação e desativação geral, bloqueio de salas offline, prevenção de duplicidade, seleção vazia e alternância das colunas.
+Os testes cobrem conflitos de reserva, cancelamento, controles por titular e horário, agenda diária, persistência, validação e persistência do cadastro, login e ativação de usuários, proteção da própria conta, bloqueio de salas desativadas, alterações restritas às salas selecionadas, ativação e desativação geral, bloqueio de salas offline, prevenção de duplicidade, seleção vazia e alternância das colunas.
 
 ## Tecnologias
 
@@ -278,7 +311,7 @@ As dependências são declaradas em [package.json](package.json), com resoluçã
 └── src/
     ├── assets/                     # Imagens e logotipo da UNI-CET
     ├── components/
-    │   ├── devices/                # Cards de iluminação, porta e ar-condicionado
+    │   ├── devices/                # Cards, tabela compartilhada de controles e minhas reservas
     │   ├── layout/
     │   │   ├── BottomWave.jsx      # Ondas decorativas
     │   │   ├── Footer.jsx          # Identificação institucional e créditos
@@ -288,6 +321,8 @@ As dependências são declaradas em [package.json](package.json), com resoluçã
     ├── context/
     │   ├── AutomationContext.jsx   # Provider, estado compartilhado e ações
     │   └── automationState.js      # Contexto e hook estáveis durante o Fast Refresh
+    ├── hooks/
+    │   └── useCurrentTime.js        # Atualização dos horários de reserva na interface
     ├── pages/
     │   ├── Login.jsx
     │   ├── Dashboard.jsx
@@ -295,13 +330,20 @@ As dependências são declaradas em [package.json](package.json), com resoluçã
     │   ├── RoomManagement.jsx      # Cadastro, ativação e desativação de salas
     │   ├── RoomControl.jsx         # Controle detalhado de um ambiente
     │   ├── History.jsx
+    │   ├── RoomRequests.jsx        # Consulta de disponibilidade e reservas
+    │   ├── UserManagement.jsx      # Cadastro, edição e ativação de usuários
     │   └── Profile.jsx
     ├── services/
+    │   ├── reservations.js        # Disponibilidade, reservas, cancelamento e persistência
+    │   ├── reservations.test.js   # Testes de agendamentos e controles por reserva
+    │   ├── reservationDates.js    # Datas e horários locais de reservas
     │   ├── iotApiService.js        # Ambientes, registros e timestamps demonstrativos
     │   ├── roomCommands.js         # Regras de comandos em lote
     │   ├── roomCommands.test.js    # Testes das regras de comandos
     │   ├── roomRegistry.js         # Validação e persistência do cadastro de salas
-    │   └── roomRegistry.test.js    # Testes do cadastro e da ativação
+    │   ├── roomRegistry.test.js    # Testes do cadastro e da ativação
+    │   ├── userRegistry.js         # Regras de edição, acesso e ativação de usuários
+    │   └── userRegistry.test.js    # Testes de usuários
     ├── App.jsx                     # Composição das telas
     ├── index.css                   # Estilos globais e cabeçalho fixo da tabela
     └── main.jsx                    # Entrada da aplicação

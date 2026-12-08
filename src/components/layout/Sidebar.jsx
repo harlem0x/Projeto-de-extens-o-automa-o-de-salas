@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, Sliders, User, LogOut, History, Building2, X } from 'lucide-react';
+import { LayoutDashboard, Sliders, User, LogOut, History, Building2, Users, CalendarDays, X } from 'lucide-react';
 import { useAutomation } from '../../context/automationState';
 import { UnicetBrandVertical } from '../ui/StatusBadge';
 
@@ -28,6 +28,18 @@ export default function Sidebar() {
     >
       <Building2 className="w-5 h-5 shrink-0" />
       <span>Gerenciar salas</span>
+    </button>
+  );
+
+  const usersNav = (
+    <button onClick={() => { setCurrentScreen('users'); setMobileMenuOpen(false); }} aria-current={currentScreen === 'users' ? 'page' : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold transition-colors ${currentScreen === 'users' ? 'bg-[#16834F] text-white' : 'text-white/85 hover:bg-white/10'}`}>
+      <Users className="w-5 h-5 shrink-0" /><span>Gerenciar usuários</span>
+    </button>
+  );
+
+  const requestsNav = (
+    <button onClick={() => { setCurrentScreen('reservations'); setMobileMenuOpen(false); }} aria-current={currentScreen === 'reservations' ? 'page' : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold transition-colors ${currentScreen === 'reservations' ? 'bg-[#16834F] text-white' : 'text-white/85 hover:bg-white/10'}`}>
+      <CalendarDays className="w-5 h-5 shrink-0" /><span>Solicitar sala</span>
     </button>
   );
 
@@ -67,7 +79,9 @@ export default function Sidebar() {
               <span>Controles</span>
             </button>
 
+            {requestsNav}
             {roomsNav}
+            {usersNav}
 
             <button
               onClick={() => setCurrentScreen('profile')}
@@ -166,7 +180,9 @@ export default function Sidebar() {
                   <span>Controles</span>
                 </button>
 
+                {requestsNav}
                 {roomsNav}
+                {usersNav}
 
                 <button
                   onClick={() => {

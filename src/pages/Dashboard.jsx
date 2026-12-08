@@ -6,6 +6,7 @@ import {
 import { useAutomation } from '../context/automationState';
 import HelpButton from '../components/ui/HelpButton';
 import { FLOORS } from '../services/iotApiService';
+import MyReservations from '../components/devices/MyReservations';
 
 const percent = (value, total) => total ? Math.round(value / total * 100) : 0;
 const panel = 'bg-white rounded-2xl border border-gray-200/80 shadow-sm p-5 sm:p-6';
@@ -81,6 +82,8 @@ export default function Dashboard() {
         <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#16834F]" />Simulação IoT · atualização pelos controles</span>
         <span>Última atualização: {lastSync}</span>
       </div>
+
+      <MyReservations />
 
       <section aria-label="Indicadores de uso atual" className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-5 gap-4">
         <Indicator icon={Activity} label="Ambientes ativos" value={`${active} / ${visibleRooms.length}`} detail="Online com luz ou ar ligado" count={active} total={visibleRooms.length} color="#086B43" />
