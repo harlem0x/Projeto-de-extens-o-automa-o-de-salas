@@ -6,7 +6,7 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
-import { useAutomation } from '../context/AutomationContext';
+import { useAutomation } from '../context/automationState';
 
 const ITEMS_PER_PAGE = 6;
 

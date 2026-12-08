@@ -9,7 +9,7 @@ import {
   User,
   X
 } from 'lucide-react';
-import { useAutomation } from '../../context/AutomationContext';
+import { useAutomation } from '../../context/automationState';
 
 // Header Superior Padronizado (Título AUTOCET + Sino de Notificações + Usuário Autenticado)
 export default function Header() {

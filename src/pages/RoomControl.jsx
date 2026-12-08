@@ -9,7 +9,7 @@ import {
   DoorClosed,
   Snowflake
 } from 'lucide-react';
-import { useAutomation } from '../context/AutomationContext';
+import { useAutomation } from '../context/automationState';
 import StatusBadge from '../components/ui/StatusBadge';
 import LightCard from '../components/devices/LightCard';
 import DoorCard from '../components/devices/DoorCard';

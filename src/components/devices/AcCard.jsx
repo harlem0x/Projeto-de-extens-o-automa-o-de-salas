@@ -1,6 +1,6 @@
 import React from 'react';
 import { Snowflake, Power, Minus, Plus } from 'lucide-react';
-import { useAutomation } from '../../context/AutomationContext';
+import { useAutomation } from '../../context/automationState';
 import StatusBadge from '../ui/StatusBadge';
 
 export default function AcCard({ room }) {

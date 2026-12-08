@@ -12,7 +12,7 @@ import {
   Mail,
   X
 } from 'lucide-react';
-import { useAutomation } from '../context/AutomationContext';
+import { useAutomation } from '../context/automationState';
 import unicetLogo from '../assets/unicet_color.png';
 import Footer from '../components/layout/Footer';
 

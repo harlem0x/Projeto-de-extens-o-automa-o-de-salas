@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { X, AlertTriangle, Eye, EyeOff } from 'lucide-react';
-import { useAutomation } from '../../context/AutomationContext';
+import { useAutomation } from '../../context/automationState';
 
 export default function ConfirmModal() {
   const {

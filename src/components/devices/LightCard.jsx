@@ -1,6 +1,6 @@
 import React from 'react';
 import { Lightbulb } from 'lucide-react';
-import { useAutomation } from '../../context/AutomationContext';
+import { useAutomation } from '../../context/automationState';
 import StatusBadge from '../ui/StatusBadge';
 
 export default function LightCard({ room }) {

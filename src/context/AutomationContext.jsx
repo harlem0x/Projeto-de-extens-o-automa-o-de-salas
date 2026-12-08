@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   INITIAL_LOGS,
   getCurrentTimestamp
@@ -7,7 +7,7 @@ import {
 import { buildRoomCommandBatch } from '../services/roomCommands';
 import { createRoom, loadRoomRegistry, saveRoomRegistry } from '../services/roomRegistry';
 
-export const AutomationContext = createContext(null);
+import { AutomationContext } from './automationState';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -717,12 +717,4 @@ export function AutomationProvider({ children }) {
       {children}
     </AutomationContext.Provider>
   );
-}
-
-export function useAutomation() {
-  const context = useContext(AutomationContext);
-  if (!context) {
-    throw new Error('useAutomation deve ser utilizado dentro de um AutomationProvider.');
-  }
-  return context;
 }

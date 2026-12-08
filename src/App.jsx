@@ -1,5 +1,6 @@
 import React from 'react';
-import { AutomationProvider, useAutomation } from './context/AutomationContext';
+import { AutomationProvider } from './context/AutomationContext';
+import { useAutomation } from './context/automationState';
 import Sidebar from './components/layout/Sidebar';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';

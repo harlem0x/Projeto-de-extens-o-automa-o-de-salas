@@ -1,6 +1,6 @@
 import React from 'react';
 import { LayoutDashboard, Sliders, User, LogOut, History, Building2, X } from 'lucide-react';
-import { useAutomation } from '../../context/AutomationContext';
+import { useAutomation } from '../../context/automationState';
 import { UnicetBrandVertical } from '../ui/StatusBadge';
 
 export default function Sidebar() {

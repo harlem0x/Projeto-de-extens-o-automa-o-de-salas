@@ -16,7 +16,8 @@ import {
   AlertTriangle,
   X
 } from 'lucide-react';
-import { useAutomation } from '../context/AutomationContext';
+import { useAutomation } from '../context/automationState';
+import HelpButton from '../components/ui/HelpButton';
 
 const ALLOWED_IMAGE_TYPES = [
   'image/png',
@@ -243,10 +244,8 @@ export default function Profile() {
                   Remover foto
                 </button>
               )}
+              <HelpButton title="Foto de perfil"><p>Selecione uma imagem PNG, JPG, JPEG ou WEBP de até 2 MB. A foto fica salva neste navegador e aparece no perfil e no cabeçalho.</p></HelpButton>
             </div>
-            <span className="text-sm text-gray-500">
-              Credencial verificada — Equipe de TI UNI-CET (PNG, JPG ou WEBP até 2 MB)
-            </span>
           </div>
         </div>
 
@@ -365,13 +364,12 @@ export default function Profile() {
             <div className="w-9 h-9 rounded-xl bg-[#E9F5EC] text-[#086B43] flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <div>
+            <div className="flex items-center gap-2">
               <h3 className="text-xl font-bold text-[#26352E]">
                 Membros Autorizados da Equipe de TI
               </h3>
-              <p className="text-sm text-gray-500">
-                Somente os e-mails listados abaixo têm permissão de login no AUTOCET
-              </p>
+              <HelpButton title="Membros da equipe de TI"><p>Somente os e-mails cadastrados nesta lista têm permissão de login. Cadastre novos membros pelo botão no topo da página ou revogue o acesso pela lista.</p></HelpButton>
+
             </div>
           </div>
 

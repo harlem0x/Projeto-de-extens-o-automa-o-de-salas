@@ -3,7 +3,8 @@ import {
   Activity, ArrowUpRight, CheckCircle2, DoorClosed, DoorOpen, History,
   Layers, Lightbulb, Snowflake, Wifi, WifiOff
 } from 'lucide-react';
-import { useAutomation } from '../context/AutomationContext';
+import { useAutomation } from '../context/automationState';
+import HelpButton from '../components/ui/HelpButton';
 import { FLOORS } from '../services/iotApiService';
 
 const percent = (value, total) => total ? Math.round(value / total * 100) : 0;
@@ -92,7 +93,7 @@ export default function Dashboard() {
       <section className={panel} aria-labelledby="doors-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 id="doors-title" className="text-xl font-bold text-[#26352E]">Salas abertas e fechadas</h3>
+            <div className="flex items-center gap-2"><h3 id="doors-title" className="text-xl font-bold text-[#26352E]">Salas abertas e fechadas</h3><HelpButton title="Estado das portas"><p>Aberta ou fechada corresponde ao estado da porta, sem indicar ocupação da sala.</p><p>Ambientes offline não entram na contagem porque o estado atual não pode ser confirmado.</p></HelpButton></div>
             <p className="text-sm text-gray-500 mt-1">Estado das portas nos {onlineRooms.length} ambientes online do filtro selecionado</p>
           </div>
           <span className="text-sm bg-[#E9F5EC] text-[#086B43] px-3 py-1 rounded-full font-semibold">Agora</span>
@@ -113,13 +114,12 @@ export default function Dashboard() {
             <div className="bg-[#16834F] h-full transition-all duration-300" style={{ width: `${closedDoors / onlineRooms.length * 100}%` }} />
           </div>
         ) : <p className="text-base text-gray-600 mt-5">Nenhum ambiente online para exibir o estado das portas.</p>}
-        <p className="text-sm text-gray-500 mt-4">Aberta ou fechada corresponde ao estado da porta, sem indicar ocupação da sala.{offlineRooms.length > 0 && ` ${offlineRooms.length} ambiente(s) offline não entram na contagem porque o estado atual não pode ser confirmado.`}</p>
       </section>
 
       <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
         <section className={panel} aria-labelledby="equipment-title">
           <div className="flex items-start justify-between gap-3">
-            <div><h3 id="equipment-title" className="text-xl font-bold text-[#26352E]">Uso dos equipamentos</h3><p className="text-sm text-gray-500 mt-1">Estado atual nos {onlineRooms.length} ambientes online</p></div>
+            <div><div className="flex items-center gap-2"><h3 id="equipment-title" className="text-xl font-bold text-[#26352E]">Uso dos equipamentos</h3><HelpButton title="Indicadores de uso"><p>Ambientes offline são excluídos deste gráfico. Uso indica estado dos dispositivos, sem medição de ocupação ou energia.</p></HelpButton></div><p className="text-sm text-gray-500 mt-1">Estado atual nos {onlineRooms.length} ambientes online</p></div>
             <span className="text-sm bg-[#E9F5EC] text-[#086B43] px-2 py-1 rounded-full font-semibold whitespace-nowrap">Agora</span>
           </div>
           <div className="space-y-7 mt-8">
@@ -135,7 +135,6 @@ export default function Dashboard() {
               </div>
             ))}
           </div>
-          <p className="text-sm text-gray-500 border-t border-gray-100 pt-4 mt-7">Ambientes offline são excluídos deste gráfico. Uso indica estado dos dispositivos, sem medição de ocupação ou energia.</p>
         </section>
 
         <section className={panel} aria-labelledby="activity-title">
@@ -199,13 +198,12 @@ export default function Dashboard() {
           ))}</ul> : <p className="text-base text-gray-500 py-5">Nenhuma ação registrada neste andar.</p>}
         </section>
         <section className={panel}>
-          <h3 className="text-xl font-bold text-[#26352E] mb-4">Conectividade dos ambientes</h3>
+          <div className="flex items-center gap-2 mb-4"><h3 className="text-xl font-bold text-[#26352E]">Conectividade dos ambientes</h3><HelpButton title="Conectividade e simulação"><p>Os indicadores consideram somente salas ativas e refletem a simulação atual.</p><p>O histórico e os estados dos equipamentos são reiniciados ao recarregar a aplicação. Os cadastros e a situação ativa/desativada das salas ficam salvos no navegador.</p></HelpButton></div>
           {offlineRooms.length ? <div className="space-y-2">{offlineRooms.map((room) => (
             <button key={room.id} onClick={() => openRoomControl(room)} className="w-full text-left flex items-center gap-3 border border-red-100 bg-red-50 rounded-xl p-3 text-red-700 hover:bg-red-100 transition-colors">
               <WifiOff className="w-4 h-4 shrink-0" /><span className="flex-1 text-sm"><span className="font-semibold block">{room.name} · {room.floor}</span>Offline · abrir controle</span><ArrowUpRight className="w-4 h-4" />
             </button>
           ))}</div> : <div className="rounded-xl bg-[#E9F5EC]/60 p-5 flex items-center gap-3"><CheckCircle2 className="w-6 h-6 text-[#16834F] shrink-0" /><div><p className="text-base font-semibold text-[#086B43]">{visibleRooms.length ? 'Todos os ambientes estão online' : 'Nenhum ambiente ativo'}</p><p className="text-sm text-gray-500 mt-1">{onlineRooms.length} ambientes conectados no filtro selecionado.</p></div></div>}
-          <p className="text-sm text-gray-500 mt-5 leading-relaxed">Os indicadores consideram somente salas ativas e refletem a simulação atual. O histórico e os estados dos equipamentos são reiniciados ao recarregar a aplicação.</p>
         </section>
       </div>
     </div>

@@ -69,6 +69,7 @@ O script utiliza `--host`, permitindo acesso pela rede local quando a configura�
 | `package.json` não encontrado | Abra o terminal na raiz do projeto. |
 | PowerShell bloqueia a execução de `npm.ps1` | Utilize `npm.cmd ci` e `npm.cmd run dev`, ou abra o Prompt de Comando. |
 | Navegador não abre automaticamente | Copie o endereço exibido pelo Vite para o navegador. |
+| Tela branca e dependências do Vite retornando erro 504 | Encerre o servidor e execute `npm run dev -- --force` para reconstruir o cache de dependências. |
 | Conexão recusada ao acessar a aplicação | Verifique se o servidor continua em execução e utilize a porta exibida no terminal. |
 
 ## Acesso de demonstração
@@ -118,6 +119,7 @@ Os gráficos de equipamentos e portas excluem ambientes offline. Porta aberta ou
 Tabela com uma linha por ambiente e cinco colunas: **Sala, Porta, Iluminação, Ar condicionado e Geral**.
 
 - Filtros por andar, nome do ambiente e status de conexão.
+- Ordenação por nome, andar ou tipo nos dois sentidos, além de online ou offline primeiro; nomes numéricos seguem ordem natural. A ordenação mantém os filtros e o alcance dos comandos em lote.
 - Switches para comandos individuais e para os três dispositivos da sala em conjunto.
 - Comandos em lote pelo título da coluna, restritos às salas filtradas.
 - Nome da sala como atalho para o controle detalhado.
@@ -130,6 +132,8 @@ Tela acessível pelo menu **Gerenciar salas**, em computadores e celulares.
 - Cadastro de nome, andar e tipo de ambiente, com opção de disponibilizar a sala imediatamente.
 - Validação de nome obrigatório com até 80 caracteres e prevenção de nomes duplicados no mesmo andar, inclusive entre salas desativadas.
 - Busca por nome e filtros por andar e situação do cadastro.
+- Ordenação por nome, andar, tipo ou situação, nos dois sentidos, compartilhada entre lista e matriz. Nomes com números usam ordem natural (Sala 2 antes de Sala 10).
+- Seletor de visualização em **Lista** ou **Matriz** de cartões, com os mesmos filtros e switches de ativação nos dois modos.
 - Ativação e desativação por switch, sem excluir o cadastro ou os registros anteriores.
 - Salas ativas entram automaticamente nos controles, indicadores de equipamentos e alertas de conexão.
 - Salas desativadas são excluídas dos comandos individuais e em lote; o histórico anterior continua disponível.
@@ -195,6 +199,7 @@ Cada dispositivo efetivamente alterado gera um registro. Dispositivos online que
 - **Interação:** botões e campos com altura mínima de 48 px, switches ampliados e estados acompanhados de texto.
 - **Navegação:** foco visível, atalho para pular ao conteúdo e operação por teclado nos comandos em lote.
 - **Layout:** menu lateral em telas maiores e menu móvel em telas menores; tabela de controles ajustada à largura disponível, sem rolagem interna.
+- **Ajuda contextual:** ícones de interrogação próximos a títulos e controles exibem orientações específicas somente ao clicar. A janela mantém o foco, permite fechar com Esc, botão ou clique fora e devolve o foco ao ícone. Alertas de erro e de conexão continuam visíveis quando necessários.
 - **Feedback:** notificações de resultado, alertas de conexão e atualização compartilhada entre as telas.
 - **Movimento:** respeito à preferência de movimento reduzido do sistema.
 
@@ -281,7 +286,8 @@ As dependências são declaradas em [package.json](package.json), com resoluçã
     │   │   └── Sidebar.jsx         # Navegação principal
     │   └── ui/                     # Modais, badges, ícones e notificações
     ├── context/
-    │   └── AutomationContext.jsx   # Estado compartilhado e ações da aplicação
+    │   ├── AutomationContext.jsx   # Provider, estado compartilhado e ações
+    │   └── automationState.js      # Contexto e hook estáveis durante o Fast Refresh
     ├── pages/
     │   ├── Login.jsx
     │   ├── Dashboard.jsx
