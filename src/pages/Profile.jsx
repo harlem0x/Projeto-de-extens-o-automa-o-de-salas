@@ -24,6 +24,7 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
 export default function Profile() {
   const {
     userProfile,
+    can,
     setCurrentScreen,
     setPasswordModalOpen,
     updateCurrentUserProfile,
@@ -104,14 +105,14 @@ export default function Profile() {
           </p>
         </div>
 
-        <button
+        {can('users') && <button
           type="button"
           onClick={() => setCurrentScreen('users')}
           className="px-4 py-2.5 rounded-xl bg-[#086B43] hover:bg-[#16834F] text-white text-sm font-semibold shadow-sm hover:shadow transition-all flex items-center gap-2"
         >
           <UserPlus className="w-4 h-4" />
           Gerenciar usuários
-        </button>
+        </button>}
       </div>
 
       {/* Card 1: Dados do Usuário Autenticado */}

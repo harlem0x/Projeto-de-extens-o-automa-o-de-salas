@@ -8,6 +8,8 @@ import { buildRoomCommandBatch } from '../services/roomCommands';
 import { createRoom, loadRoomRegistry, saveRoomRegistry } from '../services/roomRegistry';
 
 import { AutomationContext } from './automationState';
+import { createId } from '../services/createId';
+import { normalizeUserAccess, hasPermission, canAccessScreen as checkScreenAccess, getHomeScreen, validateAccessSettings } from '../services/permissions';
 import { RESERVATIONS_STORAGE_KEY, readReservations, saveReservations, createReservation, cancelReservation, canControlReservation } from '../services/reservations';
 import { validateUserDetails, updateManagedUser, changeUserActivation, checkUserCredentials } from '../services/userRegistry';
 
@@ -35,7 +37,8 @@ const DEFAULT_REGISTERED_USERS = [
     avatarColor: '#086B43',
     avatarInitials: 'TI',
     avatarUrl: '',
-    active: true
+    active: true,
+    ...normalizeUserAccess({ accountType: 'administrator' })
   },
   {
     id: 'ti-user-2',
@@ -46,7 +49,8 @@ const DEFAULT_REGISTERED_USERS = [
     avatarColor: '#16834F',
     avatarInitials: 'CM',
     avatarUrl: '',
-    active: true
+    active: true,
+    ...normalizeUserAccess({ accountType: 'administrator' })
   },
   {
     id: 'ti-user-3',
@@ -57,7 +61,8 @@ const DEFAULT_REGISTERED_USERS = [
     avatarColor: '#0F5132',
     avatarInitials: 'AB',
     avatarUrl: '',
-    active: true
+    active: true,
+    ...normalizeUserAccess({ accountType: 'administrator' })
   }
 ];
 
@@ -76,7 +81,8 @@ const loadInitialUsers = () => {
           avatarColor: u.avatarColor || AVATAR_PALETTE[idx % AVATAR_PALETTE.length],
           avatarInitials: u.avatarInitials || getInitialsFromName(u.name),
           avatarUrl: u.avatarUrl || '',
-          active: u.active !== false
+          active: u.active !== false,
+          ...normalizeUserAccess(u)
         }));
       }
     }
@@ -101,6 +107,8 @@ const toPublicProfile = (user) => ({
   name: user.name,
   email: user.email,
   role: user.role,
+  active: user.active !== false,
+  ...normalizeUserAccess(user),
   avatarColor: user.avatarColor || '#086B43',
   avatarInitials: user.avatarInitials || getInitialsFromName(user.name),
   avatarUrl: user.avatarUrl || ''
@@ -114,12 +122,19 @@ const loadReservationStore = () => {
 export function AutomationProvider({ children }) {
   // Navegação principal: 'login' | 'dashboard' | 'floors' | 'room-control' | 'history' | 'profile' | 'rooms' | 'users' | 'reservations'
   const [currentScreen, setCurrentScreen] = useState('login');
+  const [authenticatedUserId, setAuthenticatedUserId] = useState(null);
   const [selectedFloor, setSelectedFloor] = useState('Subsolo');
   const [selectedRoomId, setSelectedRoomId] = useState('sub-lab-01');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Usuários autorizados da Equipe de TI (persistidos em localStorage)
   const [registeredUsers, setRegisteredUsers] = useState(loadInitialUsers);
+
+  const currentUser = registeredUsers.find((user) => user.id === authenticatedUserId);
+  const can = (permission) => hasPermission(currentUser, permission);
+  const canAccessScreen = (screen) => checkScreenAccess(currentUser, screen);
+  const homeScreen = getHomeScreen(currentUser);
+  const accessDenied = () => ({ ok: false, error: 'Você não tem permissão para realizar esta ação.' });
 
   // Estado do Usuário Autenticado (Tela 3 - Meu Perfil)
   const [userProfile, setUserProfile] = useState(() => {
@@ -155,7 +170,7 @@ export function AutomationProvider({ children }) {
 
   // Helper para exibir feedback visual (Toast)
   const showToast = (message, type = 'success') => {
-    setToast({ message, type, id: Date.now() });
+    setToast({ message, type, id: createId('toast') });
   };
 
   useEffect(() => {
@@ -171,6 +186,24 @@ export function AutomationProvider({ children }) {
     window.addEventListener('storage', syncReservations);
     return () => window.removeEventListener('storage', syncReservations);
   }, []);
+
+  useEffect(() => {
+    const syncUsers = (event) => {
+      if (event.key !== STORAGE_USERS_KEY) return;
+      const users = loadInitialUsers();
+      setRegisteredUsers(users);
+      if (!authenticatedUserId) return;
+      const updated = users.find((item) => item.id === authenticatedUserId);
+      if (!updated || updated.active === false) {
+        setAuthenticatedUserId(null); setCurrentScreen('login'); setConfirmModal(null); setPasswordModalOpen(false); setArchitectureModalOpen(false);
+      } else {
+        setUserProfile(toPublicProfile(updated));
+        if (!checkScreenAccess(updated, currentScreen)) { setCurrentScreen(getHomeScreen(updated)); setConfirmModal(null); setPasswordModalOpen(false); setArchitectureModalOpen(false); }
+      }
+    };
+    window.addEventListener('storage', syncUsers);
+    return () => window.removeEventListener('storage', syncUsers);
+  }, [authenticatedUserId, currentScreen]);
 
   // Persiste lista de usuários autorizados no localStorage
   useEffect(() => {
@@ -194,13 +227,14 @@ export function AutomationProvider({ children }) {
     }
   }, [userProfile?.id]);
 
-  // Autenticação estrita na Equipe de TI (BUG-01)
+  // Autenticação das contas cadastradas no armazenamento local
   const authenticateUser = (rawEmail, rawPassword) => {
     const result = checkUserCredentials(registeredUsers, rawEmail, rawPassword);
     if (!result.ok) return result;
     const profile = toPublicProfile(result.user);
     setUserProfile(profile);
-    return { ok: true, user: profile };
+    setAuthenticatedUserId(result.user.id);
+    return { ok: true, user: profile, screen: getHomeScreen(result.user) };
   };
 
   // Recuperação / redefinição de senha na Tela de Login (BUG-02)
@@ -262,6 +296,7 @@ export function AutomationProvider({ children }) {
 
   // Alteração de senha pelo usuário logado (Tela 3 - Meu Perfil)
   const changeCurrentUserPassword = (currentPassword, newPassword, confirmPassword) => {
+    if (!can('profile')) return accessDenied();
     const currentPwd = String(currentPassword || '');
     const nextPwd = String(newPassword || '');
     const confirmPwd = String(confirmPassword || '');
@@ -315,14 +350,17 @@ export function AutomationProvider({ children }) {
   };
 
   const registerTiMember = (input) => {
+    if (!can('users')) return accessDenied();
+    const access = validateAccessSettings(input);
+    if (!access.ok) return access;
     const result = validateUserDetails(registeredUsers, input);
     if (!result.ok) return result;
     const password = String(input.password || '');
     if (password.trim().length < 6) return { ok: false, error: 'A senha inicial deve conter no mínimo 6 caracteres.' };
     const user = {
       ...result.details,
-      id: `ti-user-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
-      password, active: input.active !== false,
+      id: createId('ti-user'),
+      password, active: input.active !== false, ...access.access,
       avatarColor: AVATAR_PALETTE[registeredUsers.length % AVATAR_PALETTE.length],
       avatarInitials: getInitialsFromName(result.details.name), avatarUrl: ''
     };
@@ -331,16 +369,21 @@ export function AutomationProvider({ children }) {
   };
 
   const editManagedUser = (userId, input) => {
+    if (!can('users')) return accessDenied();
     const result = updateManagedUser(registeredUsers, userId, input);
     if (!result.ok) return result;
     const user = { ...result.user, avatarInitials: getInitialsFromName(result.user.name) };
     const saved = persistManagedUsers(result.users.map((item) => item.id === userId ? user : item));
     if (!saved.ok) return saved;
-    if (userId === userProfile.id) setUserProfile(toPublicProfile(user));
+    if (userId === userProfile.id) {
+      setUserProfile(toPublicProfile(user));
+      if (!checkScreenAccess(user, currentScreen)) { setCurrentScreen(getHomeScreen(user)); setConfirmModal(null); setPasswordModalOpen(false); setArchitectureModalOpen(false); }
+    }
     return { ok: true, user };
   };
 
   const setUserActive = (userId, active) => {
+    if (!can('users')) return accessDenied();
     const result = changeUserActivation(registeredUsers, userId, active, userProfile.id);
     if (!result.ok) return result;
     const saved = persistManagedUsers(result.users);
@@ -349,6 +392,7 @@ export function AutomationProvider({ children }) {
 
   // Atualiza dados cadastrais do perfil ativo e persiste em registeredUsers (BUG-04)
   const updateCurrentUserProfile = ({ name, email, role }) => {
+    if (!can('profile')) return accessDenied();
     const cleanName = String(name || '').trim();
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanRole = String(role || '').trim();
@@ -408,6 +452,7 @@ export function AutomationProvider({ children }) {
 
   // Atualiza ou remove foto do perfil ativo e persiste em registeredUsers (BUG-04)
   const updateCurrentUserPhoto = (avatarUrl) => {
+    if (!can('profile')) return accessDenied();
     setUserProfile((prev) => ({
       ...prev,
       avatarUrl: avatarUrl || ''
@@ -455,7 +500,7 @@ export function AutomationProvider({ children }) {
   const registerAuditLog = (room, equipment, action, status = 'Sucesso') => {
     const timeStr = getCurrentTimestamp();
     const newEntry = {
-      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: createId('log'),
       timestamp: timeStr,
       period: '7d',
       user: userProfile.name,
@@ -471,6 +516,7 @@ export function AutomationProvider({ children }) {
 
   // Executa comando simulado IoT com feedback de carregamento e bloqueio real quando Offline
   const executeRoomCommand = (roomId, commandType, nextValue, customLabel) => {
+    if (!can('controls')) { showToast(accessDenied().error, 'error'); return; }
     const targetRoom = rooms.find((r) => r.id === roomId);
     if (!targetRoom || targetRoom.active === false) {
       showToast('A sala está desativada ou não está disponível para controle.', 'error');
@@ -529,7 +575,7 @@ export function AutomationProvider({ children }) {
   };
 
   // Comandos da tabela: uma atualização compartilhada para todas as salas filtradas.
-  const executeRoomCommands = (roomIds, command, enabled) => {
+  const applyRoomCommands = (roomIds, command, enabled) => {
     if (loadingAction) {
       showToast('Aguarde a operação em andamento e tente novamente.', 'info');
       return;
@@ -537,7 +583,7 @@ export function AutomationProvider({ children }) {
     const batch = buildRoomCommandBatch(rooms, roomIds, command, enabled);
     if (batch.entries.length) {
       const timestamp = getCurrentTimestamp();
-      const batchId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const batchId = createId('batch');
       setRooms(batch.rooms);
       setLogs((prev) => [
         ...batch.entries.map((entry, index) => ({
@@ -556,6 +602,11 @@ export function AutomationProvider({ children }) {
     }
   };
 
+  const executeRoomCommands = (roomIds, command, enabled) => {
+    if (!can('controls')) { showToast(accessDenied().error, 'error'); return; }
+    applyRoomCommands(roomIds, command, enabled);
+  };
+
   const persistRoomRegistry = (nextRooms) => {
     try {
       saveRoomRegistry(window.localStorage, nextRooms);
@@ -567,7 +618,8 @@ export function AutomationProvider({ children }) {
   };
 
   const registerRoom = (input) => {
-    const result = createRoom(rooms, input, `room-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`);
+    if (!can('rooms')) return accessDenied();
+    const result = createRoom(rooms, input, createId('room'));
     if (!result.ok) return result;
     const saved = persistRoomRegistry([...rooms, result.room]);
     if (!saved.ok) return saved;
@@ -577,6 +629,7 @@ export function AutomationProvider({ children }) {
   };
 
   const setRoomActive = (roomId, active) => {
+    if (!can('rooms')) return accessDenied();
     if (loadingAction) return { ok: false, error: 'Aguarde o comando em andamento antes de alterar a sala.' };
     const room = rooms.find((item) => item.id === roomId);
     if (!room) return { ok: false, error: 'Sala não encontrada.' };
@@ -591,10 +644,11 @@ export function AutomationProvider({ children }) {
   const refreshReservations = () => setReservationStore(loadReservationStore());
 
   const reserveRoom = (input) => {
+    if (!can('reservations')) return accessDenied();
     try {
       const latest = readReservations(window.localStorage);
       const user = registeredUsers.find((item) => item.id === userProfile.id);
-      const id = `reservation-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
+      const id = createId('reservation');
       const result = createReservation(latest, rooms, user, input, id);
       if (!result.ok) { setReservationStore({ items: latest, error: '' }); return result; }
       saveReservations(window.localStorage, result.reservations);
@@ -609,6 +663,7 @@ export function AutomationProvider({ children }) {
   };
 
   const cancelMyReservation = (id) => {
+    if (!can('reservations')) return accessDenied();
     try {
       const latest = readReservations(window.localStorage);
       const result = cancelReservation(latest, id, userProfile.id);
@@ -623,6 +678,7 @@ export function AutomationProvider({ children }) {
   };
 
   const executeReservationCommand = (reservationId, command, enabled) => {
+    if (!can('reservations')) { showToast(accessDenied().error, 'error'); return; }
     try {
       const latest = readReservations(window.localStorage);
       const reservation = latest.find((item) => item.id === reservationId);
@@ -633,7 +689,7 @@ export function AutomationProvider({ children }) {
         showToast('O controle só está disponível para o titular durante o horário de uma reserva válida, em uma sala ativa.', 'error');
         return;
       }
-      executeRoomCommands([room.id], command, enabled);
+      applyRoomCommands([room.id], command, enabled);
     } catch {
       showToast('Não foi possível validar sua reserva. Atualize a consulta e tente novamente.', 'error');
     }
@@ -651,6 +707,9 @@ export function AutomationProvider({ children }) {
       onConfirm: () => {
         setConfirmModal(null);
         setCurrentScreen('login');
+        setAuthenticatedUserId(null);
+        setPasswordModalOpen(false);
+        setArchitectureModalOpen(false);
         showToast('Sessão encerrada com segurança.', 'info');
       }
     });
@@ -658,6 +717,7 @@ export function AutomationProvider({ children }) {
 
   // Navegação rápida para um andar específico (Dashboard -> Tela 4)
   const openFloorEnvironments = (floorName) => {
+    if (!can('controls')) return;
     setSelectedFloor(floorName);
     setRoomSearchQuery('');
     setCurrentScreen('floors');
@@ -665,6 +725,7 @@ export function AutomationProvider({ children }) {
 
   // Navegação rápida para controle de um ambiente (Tela 4 -> Tela 5)
   const openRoomControl = (room) => {
+    if (!can('controls')) return;
     if (!room || room.active === false) return;
     setSelectedRoomId(room.id);
     setSelectedFloor(room.floor);
@@ -674,6 +735,9 @@ export function AutomationProvider({ children }) {
   const value = {
     currentScreen,
     setCurrentScreen,
+    can,
+    canAccessScreen,
+    homeScreen,
     selectedFloor,
     setSelectedFloor,
     selectedRoomId,
@@ -701,7 +765,7 @@ export function AutomationProvider({ children }) {
     roomSearchQuery,
     setRoomSearchQuery,
     registeredUsers,
-    userProfile,
+    userProfile: currentUser ? toPublicProfile(currentUser) : userProfile,
     setUserProfile,
     metrics,
     toast,

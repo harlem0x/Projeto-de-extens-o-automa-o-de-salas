@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { getHomeScreen } from './permissions.js';
 import { validateUserDetails, updateManagedUser, changeUserActivation, checkUserCredentials } from './userRegistry.js';
 
 const users = [
@@ -55,4 +56,18 @@ test('contas anteriores sem campo active continuam autorizadas e valida credenci
   for (const [email, password] of [['', ''], ['inválido', 'senha123'], ['desconhecido@unicet.edu.br', 'senha123'], ['ti@unicet.edu.br', 'errada']]) {
     assert.equal(checkUserCredentials(users, email, password).ok, false);
   }
+});
+
+
+test('Professor cadastrado faz login e segue para solicitação; armazenamento anônimo isolado não contém sua conta', () => {
+  const professor = { id: 'prof', name: 'Professor', email: 'professor@unicet.edu.br', role: 'Docente', password: 'senha123', active: true, accountType: 'professor' };
+  const normalWindow = JSON.parse(JSON.stringify([...users, professor]));
+  const anonymousWindow = JSON.parse(JSON.stringify(users));
+  const result = checkUserCredentials(normalWindow, ' PROFESSOR@UNICET.EDU.BR ', 'senha123');
+  assert.equal(result.ok, true);
+  assert.equal(getHomeScreen(result.user), 'reservations');
+  const isolated = checkUserCredentials(anonymousWindow, professor.email, professor.password);
+  assert.equal(isolated.ok, false);
+  assert.match(isolated.error, /cadastros deste navegador/);
+  assert(!isolated.error.includes('Equipe de TI'));
 });

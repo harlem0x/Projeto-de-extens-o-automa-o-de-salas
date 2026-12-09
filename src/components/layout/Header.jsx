@@ -16,10 +16,12 @@ export default function Header() {
   const {
     setCurrentScreen,
     setMobileMenuOpen,
+    mobileMenuOpen,
     rooms,
     logs,
     metrics,
     userProfile,
+    can,
     openRoomControl,
     requestLogout
   } = useAutomation();
@@ -61,11 +63,19 @@ export default function Header() {
     <header className="h-[var(--app-header-height)] shrink-0 bg-white border-b border-gray-200/80 px-4 sm:px-8 py-4 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
-          onClick={() => setMobileMenuOpen(true)}
-          className="lg:hidden p-2 rounded-xl border border-gray-200 text-[#26352E] hover:bg-gray-50"
+          type="button"
+          onClick={() => {
+            setNotificationsOpen(false);
+            setUserDropdownOpen(false);
+            setMobileMenuOpen(true);
+          }}
+          className="inline-flex items-center justify-center shrink-0 p-2 rounded-xl border border-gray-200 text-[#26352E] hover:bg-[#E9F5EC]"
           aria-label="Abrir menu"
+          aria-haspopup="dialog"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="navigation-menu"
         >
-          <Menu className="w-5 h-5" />
+          <Menu className="w-6 h-6" aria-hidden="true" />
         </button>
 
         <div>
@@ -80,8 +90,8 @@ export default function Header() {
 
       {/* Direita do Header: Notificações + Usuário Autenticado */}
       <div ref={actionsContainerRef} className="flex items-center gap-1 sm:gap-3 relative shrink-0">
-        {/* Botão de Notificações */}
-        <div className="relative">
+        {/* Notificações operacionais dependem da permissão do dashboard. */}
+        {can('dashboard') && <div className="relative">
           <button
             onClick={() => {
               setNotificationsOpen((prev) => !prev);
@@ -121,14 +131,14 @@ export default function Header() {
                       <div
                         key={r.id}
                         onClick={() => {
-                          openRoomControl(r);
+                          if (can('controls')) openRoomControl(r);
                           setNotificationsOpen(false);
                         }}
                         className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 cursor-pointer hover:bg-red-100/70"
                       >
                         <p className="font-bold">Alerta: {r.name} Offline</p>
                         <p className="text-sm text-red-700 mt-0.5">
-                          {r.floor} — Clique para inspecionar controlador.
+                          {r.floor}{can('controls') ? ' — Clique para inspecionar controlador.' : ''}
                         </p>
                       </div>
                     ))
@@ -141,18 +151,18 @@ export default function Header() {
                     </span>
                   </div>
                 )}
-                <div className="p-2.5 rounded-xl bg-[#F5F7F6] text-gray-600">
+                {can('history') && <div className="p-2.5 rounded-xl bg-[#F5F7F6] text-gray-600">
                   <p className="font-semibold text-[#26352E]">
                     Última ação registrada
                   </p>
                   <p className="text-sm mt-0.5">
                     {logs[0]?.room}: {logs[0]?.equipment} ({logs[0]?.action})
                   </p>
-                </div>
+                </div>}
               </div>
             </div>
           )}
-        </div>
+        </div>}
 
         {/* Perfil do Usuário Autenticado (Avatar sincronizado - BUG-04) */}
         <div className="relative">
@@ -191,7 +201,7 @@ export default function Header() {
                 </p>
                 <p className="text-gray-500 truncate">{userProfile.email}</p>
               </div>
-              <button
+              {can('profile') && <button
                 onClick={() => {
                   setCurrentScreen('profile');
                   setUserDropdownOpen(false);
@@ -200,8 +210,8 @@ export default function Header() {
               >
                 <User className="w-4 h-4 text-[#086B43]" />
                 Meu perfil
-              </button>
-              <button
+              </button>}
+              {can('history') && <button
                 onClick={() => {
                   setCurrentScreen('history');
                   setUserDropdownOpen(false);
@@ -210,7 +220,7 @@ export default function Header() {
               >
                 <History className="w-4 h-4 text-[#086B43]" />
                 Histórico do sistema
-              </button>
+              </button>}
               <div className="my-1 border-t border-gray-100" />
               <button
                 onClick={() => {

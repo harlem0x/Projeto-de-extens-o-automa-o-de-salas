@@ -15,6 +15,7 @@ import {
 import { useAutomation } from '../context/automationState';
 import unicetLogo from '../assets/unicet_color.png';
 import Footer from '../components/layout/Footer';
+import HelpButton from '../components/ui/HelpButton';
 
 export default function Login() {
   const {
@@ -75,7 +76,7 @@ export default function Login() {
     setIsAuthenticating(true);
     setTimeout(() => {
       setIsAuthenticating(false);
-      setCurrentScreen('dashboard');
+      setCurrentScreen(validation.screen);
       showToast(
         `Autenticação realizada com sucesso. Bem-vindo(a), ${validation.user.name}!`,
         'success'
@@ -157,9 +158,14 @@ export default function Login() {
           <div className="lg:col-span-6 flex justify-center">
             <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-gray-100 p-7 sm:p-10">
               <div className="text-center mb-7">
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#26352E]">
-                  Acesse o sistema
-                </h2>
+                <div className="flex items-center justify-center gap-2">
+                  <h2 className="text-2xl sm:text-3xl font-bold text-[#26352E]">Acesse o sistema</h2>
+                  <HelpButton title="Onde minha conta fica salva?">
+                    <p>Administradores e professores usam este mesmo login. A conta precisa estar ativa e cadastrada no armazenamento disponível nesta janela.</p>
+                    <p>Nesta demonstração, as contas são salvas no navegador. Uma guia anônima não enxerga os cadastros da janela normal. Outros navegadores, dispositivos ou endereços de acesso também têm cadastros separados.</p>
+                    <p>Para testar o professor cadastrado pelo administrador, saia da conta atual e entre como professor na mesma janela normal e no mesmo endereço.</p>
+                  </HelpButton>
+                </div>
                 <p className="text-base text-gray-500 mt-1">
                   Faça login para continuar
                 </p>

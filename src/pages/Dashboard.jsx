@@ -31,7 +31,7 @@ function Indicator({ icon: Icon, label, value, detail, count, total, color }) {
 
 // As barras usam contagens do estado compartilhado e do histórico da sessão.
 export default function Dashboard() {
-  const { rooms, logs, lastSync, setCurrentScreen, openFloorEnvironments, openRoomControl } = useAutomation();
+  const { rooms, logs, lastSync, can, setCurrentScreen, openFloorEnvironments, openRoomControl } = useAutomation();
   const [floor, setFloor] = useState('all');
   const visibleRooms = rooms.filter((room) => floor === 'all' || room.floor === floor);
   const visibleLogs = logs.filter((log) => floor === 'all' || log.floor === floor);
@@ -83,7 +83,7 @@ export default function Dashboard() {
         <span>Última atualização: {lastSync}</span>
       </div>
 
-      <MyReservations />
+      {can('reservations') && <MyReservations />}
 
       <section aria-label="Indicadores de uso atual" className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-5 gap-4">
         <Indicator icon={Activity} label="Ambientes ativos" value={`${active} / ${visibleRooms.length}`} detail="Online com luz ou ar ligado" count={active} total={visibleRooms.length} color="#086B43" />
@@ -170,7 +170,7 @@ export default function Dashboard() {
       <section className={panel} aria-labelledby="floor-title">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div><h3 id="floor-title" className="text-xl font-bold text-[#26352E]">Utilização por andar</h3><p className="text-sm text-gray-500 mt-1">Ambientes online com iluminação ou climatização ligada</p></div>
-          <button onClick={() => setCurrentScreen('floors')} className="text-sm font-semibold text-[#086B43] inline-flex items-center gap-1">Abrir controles<ArrowUpRight className="w-4 h-4" /></button>
+          <button disabled={!can('controls')} onClick={() => setCurrentScreen('floors')} className="text-sm font-semibold text-[#086B43] inline-flex items-center gap-1">Abrir controles<ArrowUpRight className="w-4 h-4" /></button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3">
           {FLOORS.filter((name) => floor === 'all' || floor === name).map((name) => {
@@ -178,7 +178,7 @@ export default function Dashboard() {
             const inUse = floorRooms.filter((room) => room.online && (room.light || room.acOn)).length;
             const offline = floorRooms.filter((room) => !room.online).length;
             return (
-              <button key={name} onClick={() => openFloorEnvironments(name)} className="text-left rounded-xl border border-gray-200 p-4 hover:border-[#16834F] hover:bg-[#E9F5EC]/40 transition-colors group">
+              <button key={name} disabled={!can('controls')} onClick={() => openFloorEnvironments(name)} className="text-left rounded-xl border border-gray-200 p-4 hover:border-[#16834F] hover:bg-[#E9F5EC]/40 transition-colors group">
                 <div className="flex items-center justify-between"><span className="inline-flex items-center gap-2 text-base font-semibold text-[#26352E]"><Layers className="w-4 h-4 text-[#16834F]" />{name}</span><ArrowUpRight className="w-4 h-4 text-gray-500 group-hover:text-[#086B43]" /></div>
                 <p className="text-2xl font-bold text-[#26352E] mt-4">{percent(inUse, floorRooms.length)}<span className="text-base">%</span></p>
                 <div className="bg-gray-100 h-2 rounded-full overflow-hidden my-2" aria-hidden="true"><div className="bg-[#16834F] h-full rounded-full" style={{ width: `${percent(inUse, floorRooms.length)}%` }} /></div>
@@ -191,7 +191,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
         <section className={panel}>
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4"><h3 className="text-xl font-bold text-[#26352E]">Últimas ações</h3><button onClick={() => setCurrentScreen('history')} className="text-sm text-[#086B43] font-semibold flex items-center gap-1"><History className="w-3.5 h-3.5" />Ver histórico</button></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4"><h3 className="text-xl font-bold text-[#26352E]">Últimas ações</h3><button disabled={!can('history')} onClick={() => setCurrentScreen('history')} className="text-sm text-[#086B43] font-semibold flex items-center gap-1"><History className="w-3.5 h-3.5" />Ver histórico</button></div>
           {visibleLogs.length ? <ul className="divide-y divide-gray-100">{visibleLogs.slice(0, 4).map((log) => (
             <li key={log.id} className="py-3 flex items-start gap-3">
               <span className={`p-2 rounded-lg ${log.status === 'Sucesso' ? 'bg-[#E9F5EC] text-[#16834F]' : 'bg-amber-50 text-amber-700'}`}><Activity className="w-4 h-4" /></span>
@@ -203,7 +203,7 @@ export default function Dashboard() {
         <section className={panel}>
           <div className="flex items-center gap-2 mb-4"><h3 className="text-xl font-bold text-[#26352E]">Conectividade dos ambientes</h3><HelpButton title="Conectividade e simulação"><p>Os indicadores consideram somente salas ativas e refletem a simulação atual.</p><p>O histórico e os estados dos equipamentos são reiniciados ao recarregar a aplicação. Os cadastros e a situação ativa/desativada das salas ficam salvos no navegador.</p></HelpButton></div>
           {offlineRooms.length ? <div className="space-y-2">{offlineRooms.map((room) => (
-            <button key={room.id} onClick={() => openRoomControl(room)} className="w-full text-left flex items-center gap-3 border border-red-100 bg-red-50 rounded-xl p-3 text-red-700 hover:bg-red-100 transition-colors">
+            <button key={room.id} disabled={!can('controls')} onClick={() => openRoomControl(room)} className="w-full text-left flex items-center gap-3 border border-red-100 bg-red-50 rounded-xl p-3 text-red-700 hover:bg-red-100 transition-colors">
               <WifiOff className="w-4 h-4 shrink-0" /><span className="flex-1 text-sm"><span className="font-semibold block">{room.name} · {room.floor}</span>Offline · abrir controle</span><ArrowUpRight className="w-4 h-4" />
             </button>
           ))}</div> : <div className="rounded-xl bg-[#E9F5EC]/60 p-5 flex items-center gap-3"><CheckCircle2 className="w-6 h-6 text-[#16834F] shrink-0" /><div><p className="text-base font-semibold text-[#086B43]">{visibleRooms.length ? 'Todos os ambientes estão online' : 'Nenhum ambiente ativo'}</p><p className="text-sm text-gray-500 mt-1">{onlineRooms.length} ambientes conectados no filtro selecionado.</p></div></div>}

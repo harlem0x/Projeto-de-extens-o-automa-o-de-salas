@@ -1,3 +1,5 @@
+import { hasPermission } from './permissions.js';
+
 export const RESERVATIONS_STORAGE_KEY = 'autocet_room_reservations';
 
 export function overlaps(start, end, otherStart, otherEnd) {
@@ -19,6 +21,7 @@ export function isRoomAvailable(reservations, roomId, start, end) {
 
 export function createReservation(reservations, rooms, user, input, id, now = Date.now()) {
   if (!user || user.active === false) return { ok: false, error: 'Entre com uma conta ativa para solicitar uma sala.' };
+  if (!hasPermission(user, 'reservations')) return { ok: false, error: 'Você não tem permissão para solicitar salas.' };
   const room = rooms.find((item) => item.id === input.roomId && item.active !== false);
   if (!room) return { ok: false, error: 'Esta sala não está disponível para reserva.' };
   const valid = validateReservationInterval(input.start, input.end, now);

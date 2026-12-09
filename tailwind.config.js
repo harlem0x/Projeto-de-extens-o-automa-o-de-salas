@@ -6,6 +6,9 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-primary)'],
+      },
       fontSize: {
         sm: ['1rem', { lineHeight: '1.5rem' }],
         base: ['1.125rem', { lineHeight: '1.75rem' }],

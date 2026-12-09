@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { CalendarDays, Search, Clock, ArrowUpRight } from 'lucide-react';
+import { Search, ArrowUpRight, ArrowLeft } from 'lucide-react';
 import { useAutomation } from '../context/automationState';
 import HelpButton from '../components/ui/HelpButton';
 import { getDaySchedule, isRoomAvailable, validateReservationInterval } from '../services/reservations';
 import { localDateValue, timeValue, reservationPeriod } from '../services/reservationDates';
 import useCurrentTime from '../hooks/useCurrentTime';
+import MyReservations from '../components/devices/MyReservations';
 
 const field = 'w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#086B43]';
 const button = 'rounded-xl bg-[#086B43] hover:bg-[#16834F] text-white font-semibold px-5 py-3 disabled:opacity-50 disabled:cursor-not-allowed';
@@ -19,7 +20,7 @@ const initialPeriod = () => {
 };
 
 export default function RoomRequests() {
-  const { rooms, reservations, reservationsError, refreshReservations, reserveRoom, cancelMyReservation, userProfile, setCurrentScreen } = useAutomation();
+  const { rooms, reservations, reservationsError, refreshReservations, reserveRoom, setCurrentScreen, can, homeScreen } = useAutomation();
   const now = useCurrentTime();
   const [mode, setMode] = useState('room');
   const [period, setPeriod] = useState(initialPeriod);
@@ -28,14 +29,13 @@ export default function RoomRequests() {
   const [search, setSearch] = useState(null);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
-  const [mineFilter, setMineFilter] = useState('upcoming');
   const sortedRooms = [...rooms].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true }) || a.floor.localeCompare(b.floor));
   const selectedRoom = search && rooms.find((room) => room.id === search.roomId);
   const availableRooms = search?.mode === 'time' ? sortedRooms.filter((room) => isRoomAvailable(reservations, room.id, search.start, search.end)) : [];
   const dayStart = search ? new Date(`${search.date}T00:00`).getTime() : 0;
   const nextDay = new Date(dayStart); nextDay.setDate(nextDay.getDate() + 1);
   const schedule = selectedRoom ? getDaySchedule(reservations, selectedRoom.id, dayStart, nextDay.getTime()) : [];
-  const mine = reservations.filter((item) => item.userId === userProfile.id && (mineFilter === 'all' || (item.status === 'confirmed' && item.end > now))).sort((a, b) => a.start - b.start);
+
   const changeQuery = () => { setSearch(null); setError(''); setFeedback(''); };
   const book = (id, start, end) => {
     const result = reserveRoom({ roomId: id, start, end, purpose });
@@ -45,10 +45,13 @@ export default function RoomRequests() {
 
   return (
     <div className="space-y-7">
+      {can('manageReservations') && <button onClick={() => setCurrentScreen('reservations')} className="inline-flex items-center gap-2 text-[#086B43] font-semibold px-3 py-2 rounded-xl hover:bg-[#E9F5EC]"><ArrowLeft className="w-5 h-5" aria-hidden="true" />Voltar aos agendamentos</button>}
       <div className="flex items-center gap-3">
-        <div><h2 className="text-2xl sm:text-3xl font-bold">Solicitar sala</h2><p className="text-base text-gray-600 mt-2">Consulte a disponibilidade e reserve um ambiente para suas atividades.</p></div>
-        <HelpButton title="Reservas de salas"><p>Consulte a agenda de uma sala ou encontre salas livres para uma data e intervalo. A reserva é confirmada imediatamente quando não há conflito.</p><p>Os horários seguem o fuso local do navegador. Intervalos consecutivos são permitidos: uma reserva pode começar exatamente quando a anterior termina.</p><p>As reservas e os controles da sua sala aparecem na tela inicial. Os dispositivos ficam disponíveis somente durante o período confirmado. Cancele uma reserva para liberar o intervalo.</p><p>Nesta etapa, todos os usuários ativos podem reservar. As permissões individuais serão definidas posteriormente. As reservas são compartilhadas entre as contas deste navegador e desta origem; ainda não há sincronização com outros computadores.</p></HelpButton>
+        <div><h2 className="text-2xl sm:text-3xl font-bold">{can('manageReservations') ? 'Nova solicitação de sala' : 'Solicitação de sala'}</h2><p className="text-base text-gray-600 mt-2">Consulte a disponibilidade e reserve um ambiente para suas atividades.</p></div>
+        <HelpButton title="Reservas de salas"><p>Consulte a agenda de uma sala ou encontre salas livres para uma data e intervalo. A reserva é confirmada imediatamente quando não há conflito.</p><p>Os horários seguem o fuso local do navegador. Intervalos consecutivos são permitidos: uma reserva pode começar exatamente quando a anterior termina.</p><p>As reservas e os controles da sua sala aparecem na tela inicial. Os dispositivos ficam disponíveis somente durante o período confirmado. Cancele uma reserva para liberar o intervalo.</p><p>É necessário ter a permissão Solicitar salas para reservar e controlar os dispositivos da sua reserva. As reservas são compartilhadas entre as contas deste navegador e desta origem; ainda não há sincronização com outros computadores.</p></HelpButton>
       </div>
+
+      <MyReservations showRequestButton={false} />
 
       {reservationsError && <div role="alert" className="bg-red-50 text-red-800 rounded-xl p-4 space-y-3"><p>{reservationsError}</p><button onClick={refreshReservations} className="px-4 py-2 rounded-xl border border-red-300 font-semibold">Tentar novamente</button></div>}
       <section aria-labelledby="availability-title" className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-7 space-y-5">
@@ -83,7 +86,7 @@ export default function RoomRequests() {
       </section>
 
       {error && <p role="alert" className="p-4 rounded-xl border border-red-200 bg-red-50 text-red-800">{error}</p>}
-      {feedback && <div role="status" className="p-4 rounded-xl bg-[#E9F5EC] text-[#086B43] flex flex-wrap gap-3 items-center justify-between"><p>{feedback}</p><button onClick={() => setCurrentScreen('dashboard')} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#086B43] font-semibold">Ir para a tela inicial<ArrowUpRight className="w-5 h-5" aria-hidden="true" /></button></div>}
+      {feedback && <div role="status" className="p-4 rounded-xl bg-[#E9F5EC] text-[#086B43] flex flex-wrap gap-3 items-center justify-between"><p>{feedback}</p><button onClick={() => { setCurrentScreen(homeScreen); window.scrollTo({ top: 0 }); }} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#086B43] font-semibold">Ir para a tela inicial<ArrowUpRight className="w-5 h-5" aria-hidden="true" /></button></div>}
 
       {search && !reservationsError && <section aria-labelledby="availability-results" className="space-y-5">
         <h3 id="availability-results" className="text-xl font-bold">{search.mode === 'room' ? `Agenda de ${selectedRoom?.name || 'sala indisponível'}` : 'Salas disponíveis'}</h3>
@@ -111,10 +114,7 @@ export default function RoomRequests() {
         </div>}
       </section>}
 
-      <section aria-labelledby="requests-mine-title" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4"><h3 id="requests-mine-title" className="text-xl font-bold flex items-center gap-2"><CalendarDays className="w-6 h-6 text-[#086B43]" aria-hidden="true" />Minhas solicitações</h3><label className="text-sm text-gray-600 flex items-center gap-2">Exibir<select value={mineFilter} onChange={(event) => setMineFilter(event.target.value)} className={field}><option value="upcoming">Em andamento e futuras</option><option value="all">Todas</option></select></label></div>
-        {!reservationsError && <ul className="bg-white border border-gray-200 rounded-2xl divide-y divide-gray-200">{mine.map((item) => <li key={item.id} className="p-5 flex flex-wrap items-center justify-between gap-4"><div><p className="font-semibold">{item.roomName} · {item.floor}</p><p className="text-sm text-gray-600 flex flex-wrap items-center gap-2 mt-1"><Clock className="w-4 h-4" aria-hidden="true" />{reservationPeriod(item.start, item.end)}</p>{item.purpose && <p className="text-sm text-gray-600 mt-1">{item.purpose}</p>}<p className="text-sm font-semibold text-[#086B43] mt-2">{item.status === 'cancelled' ? 'Cancelada' : item.end <= now ? 'Encerrada' : item.start <= now ? 'Em andamento' : 'Confirmada'}</p></div>{item.status === 'confirmed' && item.end > now && <button onClick={() => { const result = cancelMyReservation(item.id); if (!result.ok) setError(result.error); else { setError(''); setFeedback('Reserva cancelada. O intervalo foi liberado.'); } }} className="rounded-xl border border-red-200 text-red-700 font-semibold px-4 py-2 hover:bg-red-50">Cancelar reserva</button>}</li>)}{!mine.length && <li className="p-6 text-gray-600">Nenhuma reserva encontrada.</li>}</ul>}
-      </section>
+
     </div>
   );
 }

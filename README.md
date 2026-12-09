@@ -69,6 +69,7 @@ O script utiliza `--host`, permitindo acesso pela rede local quando a configura�
 | `package.json` não encontrado | Abra o terminal na raiz do projeto. |
 | PowerShell bloqueia a execução de `npm.ps1` | Utilize `npm.cmd ci` e `npm.cmd run dev`, ou abra o Prompt de Comando. |
 | Navegador não abre automaticamente | Copie o endereço exibido pelo Vite para o navegador. |
+| Usuário criado na janela normal não consegue entrar em guia anônima | Encerre a sessão atual e use a mesma janela normal e o mesmo endereço do cadastro; os dados são locais e não são compartilhados com a navegação anônima. |
 | Tela branca e dependências do Vite retornando erro 504 | Encerre o servidor e execute `npm run dev -- --force` para reconstruir o cache de dependências. |
 | Conexão recusada ao acessar a aplicação | Verifique se o servidor continua em execução e utilize a porta exibida no terminal. |
 
@@ -82,7 +83,7 @@ As contas iniciais compartilham a senha **`unicet2026`**:
 | Carlos Mendes (TI) | `carlos.ti@unicet.edu.br` | Analista de Infraestrutura |
 | Ana Beatriz (TI) | `ana.ti@unicet.edu.br` | Especialista IoT / TI |
 
-Os dados dessas contas podem ser alterados no perfil e persistem no navegador. Se a senha já tiver sido modificada, utilize a senha cadastrada ou o fluxo demonstrativo **Esqueci a senha?**.
+Administradores e professores utilizam o mesmo formulário de login. Os dados dessas contas podem ser alterados no perfil e persistem no navegador. Uma guia anônima usa um armazenamento separado e não encontra usuários criados na janela normal. Para testar outra conta cadastrada, encerre a sessão atual e entre na outra conta na mesma janela normal e no mesmo endereço. Se a senha já tiver sido modificada, utilize a senha cadastrada ou o fluxo demonstrativo **Esqueci a senha?**.
 
 ## Funcionalidades
 
@@ -114,9 +115,16 @@ O dashboard também apresenta:
 
 Os gráficos de equipamentos e portas excluem ambientes offline. Porta aberta ou fechada representa o estado do dispositivo; os indicadores não medem ocupação física, tempo de uso ou consumo de energia.
 
-### Solicitar sala e minhas reservas
+### Solicitação de sala e acompanhamento
 
-Tela acessível pelo menu **Solicitar sala**, com dois modos de consulta:
+Tela acessível pelo menu **Solicitação de sala**, com visualização conforme as permissões:
+
+- **Usuário comum:** acessa diretamente o formulário de solicitação e suas próprias reservas agendadas ou em uso, com os controles e a opção de cancelar.
+- **Administrador ou usuário com a permissão Acompanhar todas as solicitações de sala:** acessa uma visão geral dos agendamentos de todos os usuários. O botão **Nova solicitação** abre uma página separada para consultar disponibilidade e reservar. O menu continua destacado nessa página, e um botão permite voltar aos agendamentos.
+
+O acompanhamento administrativo possui busca por sala, solicitante ou finalidade, filtros por situação, data e andar, além de contagens de solicitações agendadas e em uso. Por padrão exibe agendadas e em uso; os filtros também permitem consultar encerradas e canceladas. O acompanhamento não concede controle sobre reservas de terceiros.
+
+O formulário de solicitação mantém dois modos de consulta:
 
 - **Horários de uma sala:** selecione a sala e a data para visualizar intervalos livres e reservados. Escolha um intervalo disponível ou informe o início e término desejados no formulário de confirmação.
 - **Salas por data e horário:** informe uma data, início e término para encontrar salas ativas sem conflitos nesse período. Reserve diretamente uma das salas encontradas.
@@ -125,9 +133,9 @@ A finalidade é opcional. A confirmação verifica novamente as reservas salvas 
 
 Na tela inicial, **Minhas reservas** exibe somente as reservas em andamento e futuras do usuário conectado. Cada reserva tem uma tabela com apenas sua sala e os mesmos switches de porta, iluminação, ar-condicionado e Geral da tela Controles. Os comandos são liberados durante o período reservado e validados novamente no momento do envio; reservas futuras, encerradas ou canceladas não concedem controle. Salas desativadas ou offline também não recebem comandos.
 
-A seção **Minhas solicitações**, na tela de solicitação, permite consultar as próprias reservas, inclusive encerradas e canceladas, e cancelar reservas atuais ou futuras. O cancelamento preserva o registro e libera o intervalo.
+A seção **Minhas reservas**, no formulário de solicitação e na tela inicial quando disponível, mostra apenas as próprias reservas agendadas ou em uso. Cada cartão permite cancelar a reserva. O cancelamento preserva o registro para o acompanhamento administrativo e libera o intervalo.
 
-**Permissões:** nesta etapa todos os usuários ativos podem solicitar salas. A definição de permissões por usuário fica para uma implementação posterior; os menus administrativos existentes continuam disponíveis. A validação dos controles por reserva se aplica à tabela de Minhas reservas.
+**Permissões:** é necessário ter acesso a Solicitar salas para reservar e controlar os dispositivos das próprias reservas. Professor tem esse acesso por padrão; Administrador pode personalizá-lo. Professores sem acesso ao dashboard encontram Minhas reservas na própria tela de solicitação.
 
 **Persistência:** as reservas são salvas no `localStorage`, compartilhadas entre as contas da mesma origem e sincronizadas entre abas desse navegador. Não há backend, sincronização entre computadores ou garantia transacional para gravações simultâneas em abas diferentes. Em caso de erro de leitura ou gravação, a interface informa a falha; dados inválidos não são apagados automaticamente. Os horários das reservas usam a data real do navegador, independentemente dos timestamps demonstrativos do histórico de dispositivos.
 
@@ -185,7 +193,7 @@ Novas salas começam online na simulação, com porta fechada, iluminação e ar
 Tela acessível pelo menu **Gerenciar usuários**, em computadores e celulares.
 
 - Cadastro de nome, e-mail, cargo e senha inicial de pelo menos seis caracteres, com opção de ativar o acesso imediatamente.
-- Edição de nome, e-mail e cargo, preservando senha, foto e situação de ativação.
+- Edição de nome, e-mail, cargo, tipo de usuário e permissões, preservando senha, foto e situação de ativação.
 - Ativação e desativação por switch, mantendo o cadastro para futura reativação.
 - Busca por nome, e-mail ou cargo, filtro de situação e ordenação por nome, cargo ou contas ativas/desativadas primeiro.
 - Bloqueio de login e de recuperação de senha para contas desativadas. A reativação libera novamente o acesso com a senha anterior.
@@ -195,6 +203,21 @@ Tela acessível pelo menu **Gerenciar usuários**, em computadores e celulares.
 - Orientações nos ícones de ajuda, sem mensagens permanentes ocupando a tela.
 
 Os dados continuam no armazenamento deste navegador. Não há sincronização com servidor ou outros navegadores.
+
+### Tipos de usuário e permissões
+
+| Tipo | Acesso padrão | Tela inicial |
+| --- | --- | --- |
+| Administrador | Todas as telas e funcionalidades. | Dashboard. |
+| Professor | Solicitar salas, controlar as próprias reservas durante o período e Meu perfil. | Solicitação de sala, com Minhas reservas. |
+
+Em **Gerenciar usuários**, o administrador pode alterar o tipo e as permissões de qualquer conta, inclusive a própria. O último administrador ativo não pode ser desativado nem convertido em Professor. Novos usuários começam como Professores; contas cadastradas antes da implementação dos tipos são migradas como Administradores para manter o acesso anterior.
+
+O formulário permite personalizar o acesso ao dashboard, controles gerais, solicitação de salas, acompanhamento de todas as solicitações, perfil, cadastro de salas, gestão de usuários e histórico. A permissão de acompanhamento é administrativa e independente da permissão de criar reservas; sem a segunda, o usuário pode acompanhar, mas não abrir uma nova solicitação. Administrador sempre tem acesso completo; ao trocar o tipo, o formulário restaura as permissões padrão do tipo selecionado. Conceder **Gerenciar usuários** a um Professor delega também a edição de tipos e permissões.
+
+Menus e atalhos acompanham as permissões. As telas verificam o acesso e as ações de cadastro, edição, comandos e reservas também validam a permissão necessária. Alterações no próprio acesso redirecionam para uma tela permitida. Alterações salvas em outra aba dessa origem atualizam a sessão; uma conta desativada é desconectada. O campo **Cargo** é informativo e não define permissões.
+
+As permissões fazem parte da simulação local no navegador. Uma implantação com backend deve aplicar a autorização também no servidor.
 
 ### Rodapé
 
@@ -227,15 +250,18 @@ Cada dispositivo efetivamente alterado gera um registro. Dispositivos online que
 
 ## Interface e acessibilidade
 
+- **Fonte institucional:** Montserrat variável, a fonte principal identificada no HTML e no tema da página oficial salva em `reference/`. O arquivo é servido localmente em `public/fonts/montserrat-variable.woff2`, com pré-carregamento e `font-display: swap`, sem depender do site institucional para abrir o AUTOCET. A licença está em `public/fonts/OFL-Montserrat.txt`.
 - **Tipografia:** textos e formulários em 18 px, informações de apoio em 16 px, títulos de seção em 22 px e títulos de página entre 28 e 34 px, nos tamanhos padrão do navegador.
 - **Interação:** botões e campos com altura mínima de 48 px, switches ampliados e estados acompanhados de texto.
 - **Navegação:** foco visível, atalho para pular ao conteúdo e operação por teclado nos comandos em lote.
-- **Layout:** menu lateral em telas maiores e menu móvel em telas menores; tabela de controles ajustada à largura disponível, sem rolagem interna.
+- **Layout:** menu oculto por padrão em todas as telas, aberto pelo ícone no cabeçalho como um painel sobreposto, sem reservar espaço do conteúdo. A largura acompanha os nomes, limitada à janela; ao selecionar uma tela, clicar fora ou pressionar Esc, o menu fecha. O foco retorna ao botão e a rolagem do fundo fica bloqueada enquanto o painel está aberto; tabela de controles ajustada à largura disponível, sem rolagem interna.
 - **Ajuda contextual:** ícones de interrogação próximos a títulos e controles exibem orientações específicas somente ao clicar. A janela mantém o foco, permite fechar com Esc, botão ou clique fora e devolve o foco ao ícone. Alertas de erro e de conexão continuam visíveis quando necessários.
 - **Feedback:** notificações de resultado, alertas de conexão e atualização compartilhada entre as telas.
 - **Movimento:** respeito à preferência de movimento reduzido do sistema.
 
-A identidade visual utiliza o logotipo da UNI-CET, ícones do Lucide e ondas decorativas no rodapé.
+A identidade visual utiliza o logotipo da UNI-CET, ícones do Lucide e ondas decorativas no rodapé. Os favicons oficiais em SVG, ICO e PNG (96 × 96), além do ícone Apple Touch (180 × 180), ficam em `public/` e são declarados no `index.html`.
+
+Os arquivos institucionais foram obtidos dos endereços declarados no HTML salvo: [Montserrat](https://unicet.edu.br/assets/4bc7eea3/fonts/montserrat-variable.woff2), [favicon SVG](https://unicet.edu.br/assets/4bc7eea3/img/icons/favicon.svg), [favicon ICO](https://unicet.edu.br/assets/4bc7eea3/img/icons/favicon.ico), [favicon PNG](https://unicet.edu.br/assets/4bc7eea3/img/icons/favicon-96x96.png) e [Apple Touch Icon](https://unicet.edu.br/assets/4bc7eea3/img/icons/apple-touch-icon.png).
 
 | Aplicação | Cor |
 | --- | --- |
@@ -248,13 +274,13 @@ A identidade visual utiliza o logotipo da UNI-CET, ícones do Lucide e ondas dec
 | Alerta | `#D97706` |
 | Erro | `#DC2626` |
 
-A escala tipográfica é configurada em [tailwind.config.js](tailwind.config.js). Os estilos globais, o foco e o posicionamento do cabeçalho da tabela ficam em [src/index.css](src/index.css).
+A família Montserrat é definida diretamente em `--font-primary` no CSS global, utilizada pelo documento, pelo corpo da página e pela classe `font-sans` do Tailwind. A escala tipográfica é configurada em [tailwind.config.js](tailwind.config.js). Os estilos globais, o foco e o posicionamento do cabeçalho da tabela ficam em [src/index.css](src/index.css).
 
 ## Dados e persistência
 
 | Informação | Armazenamento | Ao recarregar a página |
 | --- | --- | --- |
-| Usuários cadastrados, situação ativa/desativada, senhas, dados do perfil e fotos | `localStorage` do navegador | Permanecem disponíveis nesse navegador e nessa origem. |
+| Usuários cadastrados, tipo, permissões, situação ativa/desativada, senhas, dados do perfil e fotos | `localStorage` do navegador | Permanecem disponíveis nesse navegador e nessa origem. |
 | ID do usuário ativo | `localStorage` do navegador | Permanece salvo; a navegação inicia novamente no login. |
 | Reservas confirmadas e canceladas | `localStorage` do navegador | Permanecem disponíveis e continuam bloqueando os intervalos confirmados. |
 | Cadastro das salas (nome, andar e tipo) e situação ativa/desativada | `localStorage` do navegador | Permanecem disponíveis nesse navegador e nessa origem. |
@@ -307,7 +333,8 @@ As dependências são declaradas em [package.json](package.json), com resoluçã
 ├── tailwind.config.js
 ├── postcss.config.js
 ├── .oxlintrc.json
-├── public/                         # Ícones e arquivos públicos
+├── public/                         # Favicons institucionais e arquivos públicos
+│   └── fonts/                      # Montserrat variável e licença OFL
 └── src/
     ├── assets/                     # Imagens e logotipo da UNI-CET
     ├── components/
@@ -330,12 +357,18 @@ As dependências são declaradas em [package.json](package.json), com resoluçã
     │   ├── RoomManagement.jsx      # Cadastro, ativação e desativação de salas
     │   ├── RoomControl.jsx         # Controle detalhado de um ambiente
     │   ├── History.jsx
-    │   ├── RoomRequests.jsx        # Consulta de disponibilidade e reservas
+    │   ├── ReservationOverview.jsx # Acompanhamento administrativo de todas as solicitações
+    │   ├── RoomRequests.jsx        # Consulta de disponibilidade e reservas próprias
     │   ├── UserManagement.jsx      # Cadastro, edição e ativação de usuários
     │   └── Profile.jsx
     ├── services/
+    │   ├── permissions.js        # Tipos, permissões, migração e acesso às telas
+    │   ├── permissions.test.js   # Testes de autorização e último administrador
+    │   ├── createId.js           # Identificadores das ações
     │   ├── reservations.js        # Disponibilidade, reservas, cancelamento e persistência
     │   ├── reservations.test.js   # Testes de agendamentos e controles por reserva
+    │   ├── reservationViews.js    # Escopo, situações e filtros do acompanhamento
+    │   ├── reservationViews.test.js # Testes de privacidade e acompanhamento
     │   ├── reservationDates.js    # Datas e horários locais de reservas
     │   ├── iotApiService.js        # Ambientes, registros e timestamps demonstrativos
     │   ├── roomCommands.js         # Regras de comandos em lote
